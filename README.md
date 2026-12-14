@@ -15,6 +15,11 @@ Repository della mini startup della classe 5E dell'ITIS Galileo Galilei.
 
 ## Lezioni
 
+1. Install dependencies:
+   `npm install`
+2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
+3. Run the app:
+   `npm run dev`.
 - [Braccio robotico](lezioni/braccio-robotico/README.md) – simulazione di un braccio a tre giunti con pinza e comandi seriali per Arduino.
 - [C# File & Stream](lezioni/csharp-file-stream/index.html) – corso in 9 tappe sulla gestione dei file in C#, con codice interattivo e simulatore console.
 - [Corso di Inglese](lezioni/inglese/Corso%20di%20Inglese%20in%20Quinta%20Superiore.pdf) – dispensa del corso di inglese per la quinta superiore.
