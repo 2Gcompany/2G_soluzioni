@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I database: le basi</title>
+<meta name="description" content="Introduzione ai database per la 5ª superiore: dati, tabelle, chiavi, relazioni tra tabelle e le prime interrogazioni in SQL.">
+<style>
+:root{--bg:#FAFAF7;--surface:#FFFFFF;--ink:#1F2933;--muted:#5B6672;--line:#E4E7EB;--accent:#2F6FEB;--accent-soft:#EAF1FE;--note:#FFF7E0}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:760px;margin:0 auto;padding:32px 20px 64px}
+a{color:var(--accent)}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.tag{display:inline-block;font-size:.8rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:2px 10px;border-radius:999px}
+header h1{font-size:2.1rem;line-height:1.2;margin:.5em 0 .3em}
+.intro{color:var(--muted);font-size:1.1rem;margin:0}
+button{font:inherit;font-size:.9rem;color:var(--accent);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 14px;cursor:pointer}
+button:hover{background:var(--accent-soft)}
+button:disabled{color:var(--muted);cursor:default;background:var(--surface)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:24px 26px;margin:24px 0}
+.card h2{margin:.1em 0 .6em;font-size:1.45rem;line-height:1.3}
+.card .kicker{display:block;font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.card p{margin:.6em 0}
+nav.toc{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 26px;margin:24px 0}
+nav.toc strong{display:block;margin-bottom:.3em}
+nav.toc ol{margin:0;padding-left:1.3em}
+nav.toc a{text-decoration:none}
+nav.toc a:hover{text-decoration:underline}
+nav.toc a.current{font-weight:700}
+.box{background:var(--accent-soft);border-radius:8px;padding:14px 18px;margin:16px 0}
+.box h3{margin:0 0 .2em;font-size:1rem;color:var(--accent)}
+.box p{margin:0}
+.grid{display:grid;gap:14px;margin:16px 0}
+.grid.three{grid-template-columns:repeat(3,1fr)}
+.item{border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.item h3{margin:0 0 .25em;font-size:1.05rem}
+.item p{margin:0;color:var(--muted);font-size:.95rem}
+.num{display:inline-block;font-weight:700;color:var(--accent);margin-bottom:.2em}
+.rel{display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:0 8px;margin-bottom:.3em}
+.tablewrap{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{border:1px solid var(--line);padding:6px 12px;text-align:left}
+th{background:var(--accent-soft);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:600}
+th.pk{text-decoration:underline}
+caption{caption-side:bottom;text-align:left;color:var(--muted);font-size:.85rem;padding-top:6px}
+pre{background:#F3F5F8;border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow-x:auto;margin:16px 0;font-size:.95rem;line-height:1.5}
+.kw{color:var(--accent);font-weight:700}
+dl{margin:16px 0}
+dt{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;color:var(--accent)}
+dd{margin:0 0 .7em}
+.note{background:var(--note);border-radius:8px;padding:12px 16px;margin:16px 0}
+.note p{margin:0}
+.download a{font-weight:600}
+.download p{margin:.3em 0}
+.nav-slides{display:none}
+.js .toolbar{display:block}
+.toolbar{display:none;text-align:right;margin:0 0 8px}
+body.slides .toc,body.slides .download,body.slides .hide-slides{display:none}
+body.slides [data-slide]{display:none}
+body.slides [data-slide].active{display:block}
+body.slides .card{padding:32px 30px;min-height:50vh}
+body.slides .card h2{font-size:1.8rem}
+body.slides header[data-slide].active{padding:12vh 0}
+body.slides .nav-slides{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:24px}
+.counter{color:var(--muted);font-size:.9rem}
+@media (max-width:640px){
+body{font-size:16.5px}
+main{padding:20px 14px 48px}
+header h1{font-size:1.7rem}
+.card{padding:18px 16px}
+.grid.three{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<main>
+<div class="toolbar"><button type="button" id="mode" aria-pressed="false">Modalità slide</button></div>
+<header data-slide id="inizio">
+<span class="tag">Informatica · 5ª superiore</span>
+<h1>I database</h1>
+<p class="intro">Le basi: dati, tabelle, relazioni e SQL.</p>
+</header>
+
+<nav class="toc" aria-label="Indice">
+<strong>In questa pagina</strong>
+<ol>
+<li><a href="#definizione">Che cos’è un database</a></li>
+<li><a href="#vantaggi">Perché usare un database</a></li>
+<li><a href="#tabelle">Tabelle, record e campi</a></li>
+<li><a href="#relazioni">Come si collegano le tabelle</a></li>
+<li><a href="#sql">Interrogare i dati</a></li>
+<li><a href="#sintesi">In sintesi</a></li>
+</ol>
+</nav>
+
+<section class="card" id="definizione" data-slide>
+<span class="kicker">Definizione</span>
+<h2>Che cos’è un database</h2>
+<div class="box">
+<h3>Database</h3>
+<p>Una raccolta organizzata di dati collegati tra loro, memorizzati in modo da poterli cercare, aggiornare e condividere facilmente.</p>
+</div>
+<div class="grid">
+<div class="item">
+<h3>Database</h3>
+<p>L’insieme dei dati: pazienti, prodotti, ordini, movimenti di un conto.</p>
+</div>
+<div class="item">
+<h3>DBMS</h3>
+<p>Il software che gestisce il database, per esempio MySQL, PostgreSQL, SQLite o Microsoft Access.</p>
+</div>
+</div>
+</section>
+
+<section class="card" id="vantaggi" data-slide>
+<span class="kicker">Vantaggi</span>
+<h2>Perché usare un database</h2>
+<div class="grid three">
+<div class="item">
+<span class="num">01</span>
+<h3>Meno ridondanza</h3>
+<p>Lo stesso dato non viene ripetuto in più file e in più posti.</p>
+</div>
+<div class="item">
+<span class="num">02</span>
+<h3>Dati coerenti</h3>
+<p>Regole e vincoli evitano dati sbagliati o incompleti.</p>
+</div>
+<div class="item">
+<span class="num">03</span>
+<h3>Accesso sicuro</h3>
+<p>Più utenti lavorano insieme, con permessi diversi per ciascuno.</p>
+</div>
+</div>
+</section>
+
+<section class="card" id="tabelle" data-slide>
+<span class="kicker">Modello relazionale</span>
+<h2>Tabelle, record e campi</h2>
+<div class="tablewrap">
+<table>
+<caption>Esempio: la tabella Pazienti (la chiave primaria è sottolineata).</caption>
+<thead><tr><th class="pk">id_paziente</th><th>nome</th><th>cognome</th><th>citta</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Giulia</td><td>Rossi</td><td>Roma</td></tr>
+<tr><td>2</td><td>Marco</td><td>Bianchi</td><td>Torino</td></tr>
+</tbody>
+</table>
+</div>
+<dl>
+<dt>Campo</dt>
+<dd>Una colonna: un attributo, come <code>cognome</code>.</dd>
+<dt>Record</dt>
+<dd>Una riga: un singolo paziente.</dd>
+<dt>Chiave primaria</dt>
+<dd>Identifica ogni record in modo unico: <code>id_paziente</code>.</dd>
+</dl>
+</section>
+
+<section class="card" id="relazioni" data-slide>
+<span class="kicker">Relazioni</span>
+<h2>Come si collegano le tabelle</h2>
+<div class="grid three">
+<div class="item">
+<span class="rel">1:1</span>
+<h3>Uno a uno</h3>
+<p>Una persona ha un solo codice fiscale.</p>
+</div>
+<div class="item">
+<span class="rel">1:N</span>
+<h3>Uno a molti</h3>
+<p>Un medico effettua molte visite.</p>
+</div>
+<div class="item">
+<span class="rel">N:N</span>
+<h3>Molti a molti</h3>
+<p>Studenti e corsi: serve una tabella di collegamento.</p>
+</div>
+</div>
+<div class="box">
+<h3>Chiave esterna</h3>
+<p>La chiave esterna di una tabella richiama la chiave primaria di un’altra.</p>
+</div>
+</section>
+
+<section class="card" id="sql" data-slide>
+<span class="kicker">SQL</span>
+<h2>Interrogare i dati</h2>
+<pre><code><span class="kw">SELECT</span> nome, cognome
+<span class="kw">FROM</span> Pazienti
+<span class="kw">WHERE</span> citta = 'Roma'
+<span class="kw">ORDER BY</span> cognome;</code></pre>
+<dl>
+<dt>SELECT</dt>
+<dd>Quali colonne mostrare.</dd>
+<dt>FROM</dt>
+<dd>Da quale tabella.</dd>
+<dt>WHERE</dt>
+<dd>Quali righe tenere.</dd>
+<dt>ORDER BY</dt>
+<dd>Come ordinare.</dd>
+</dl>
+</section>
+
+<section class="card" id="sintesi" data-slide>
+<span class="kicker">Riepilogo</span>
+<h2>In sintesi</h2>
+<div class="box">
+<p>I dati vivono in tabelle, le chiavi le collegano e SQL le interroga.</p>
+</div>
+<p>Il DBMS mantiene tutto ordinato, coerente e al sicuro.</p>
+</section>
+
+<div class="nav-slides" aria-label="Navigazione slide">
+<button type="button" id="prev">← Precedente</button>
+<span class="counter" id="counter" aria-live="polite"></span>
+<button type="button" id="next">Successiva →</button>
+</div>
+
+<section class="card download" id="materiale">
+<span class="kicker">Materiale originale</span>
+<h2>Scarica la presentazione</h2>
+<p><a href="I%20database%20le%20basi.pptx" download>I database le basi.pptx</a> (presentazione PowerPoint)</p>
+</section>
+</main>
+<script>
+// Optional slide mode: shows one block at a time, keeps the full page as default.
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll("[data-slide]"));
+  var links = document.querySelectorAll("nav.toc a");
+  var btn = document.getElementById("mode");
+  var prev = document.getElementById("prev");
+  var next = document.getElementById("next");
+  var counter = document.getElementById("counter");
+  var index = 0;
+  document.documentElement.className += " js";
+
+  function show(i) {
+    index = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach(function (s, n) { s.classList.toggle("active", n === index); });
+    counter.textContent = (index + 1) + " / " + slides.length;
+    prev.disabled = index === 0;
+    next.disabled = index === slides.length - 1;
+    window.scrollTo(0, 0);
+  }
+
+  function setMode(on) {
+    document.body.classList.toggle("slides", on);
+    btn.setAttribute("aria-pressed", on);
+    btn.textContent = on ? "Modalità pagina" : "Modalità slide";
+    if (on) show(index);
+    else slides.forEach(function (s) { s.classList.remove("active"); });
+  }
+
+  btn.addEventListener("click", function () { setMode(!document.body.classList.contains("slides")); });
+  prev.addEventListener("click", function () { show(index - 1); });
+  next.addEventListener("click", function () { show(index + 1); });
+  document.addEventListener("keydown", function (e) {
+    if (!document.body.classList.contains("slides")) return;
+    if (e.key === "ArrowRight" || e.key === "PageDown") show(index + 1);
+    if (e.key === "ArrowLeft" || e.key === "PageUp") show(index - 1);
+  });
+
+  // Highlight the table of contents entry of the section in view.
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        links.forEach(function (a) { a.classList.toggle("current", a.getAttribute("href") === "#" + en.target.id); });
+      });
+    }, { rootMargin: "-30% 0px -60% 0px" });
+    slides.forEach(function (s) { if (s.tagName === "SECTION") io.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>

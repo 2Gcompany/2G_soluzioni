@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il transistor: BJT e MOSFET</title>
+<meta name="description" content="Appunti introduttivi sul transistor per la 5ª superiore: BJT e MOSFET, regioni operative, interruttore con carico resistivo, parametri, glossario e domande di ripasso.">
+<style>
+:root{--bg:#FAFAF7;--surface:#FFFFFF;--ink:#1F2933;--muted:#5B6672;--line:#E4E7EB;--accent:#2F6FEB;--accent-soft:#EAF1FE;--note:#FFF7E0}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:32px 20px 64px}
+a{color:var(--accent)}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+header{margin-bottom:28px}
+.tag{display:inline-block;background:var(--accent-soft);color:var(--accent);font-size:.8rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:3px 10px;border-radius:999px}
+h1{font-size:2.1rem;line-height:1.2;margin:.5em 0 .3em}
+.intro{color:var(--muted);font-size:1.1rem;margin:0}
+h2{font-size:1.4rem;line-height:1.3;margin:2.2em 0 .6em;scroll-margin-top:16px}
+h3{font-size:1.1rem;margin:1.6em 0 .3em}
+p{margin:0 0 1em}
+ul,ol{padding-left:1.3em;margin:0 0 1em}
+li{margin-bottom:.4em}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin:0 0 1.2em}
+.card h2,.card h3{margin-top:0}
+.toc ol{columns:2;column-gap:28px;margin:0;padding-left:1.4em}
+.toc li{margin-bottom:.25em;break-inside:avoid}
+.toc-title{font-weight:700;margin:0 0 .5em}
+.lab{display:block;text-decoration:none;color:inherit;background:var(--accent-soft);border-color:var(--accent)}
+.lab strong{display:block;color:var(--accent);font-size:1.1rem}
+.lab span{color:var(--muted);font-size:.95rem}
+.lab:hover{background:#dce8fd}
+.box{background:var(--accent-soft);border-radius:10px;padding:14px 20px;margin:0 0 1.2em}
+.box p:last-child{margin-bottom:0}
+.formula{text-align:center;font-size:1.2rem;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.note{background:var(--note);border:1px solid var(--line);border-radius:10px;padding:14px 20px;margin:0 0 1.2em}
+.table-wrap{overflow-x:auto;margin:0 0 1.2em;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--accent-soft)}
+tr:last-child td{border-bottom:0}
+dl{margin:0}
+dt{font-weight:700;margin-top:.9em}
+dt:first-child{margin-top:0}
+dd{margin:0 0 .2em}
+footer .card{margin-top:2.4em}
+@media (max-width:560px){
+ body{font-size:16.5px}
+ main{padding:22px 16px 48px}
+ h1{font-size:1.75rem}
+ .toc ol{columns:1}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <span class="tag">Elettronica · 5ª superiore</span>
+ <h1>Il transistor</h1>
+ <p class="intro">Appunti di elettronica: guida introduttiva al transistor BJT e al MOSFET, dalle regioni operative ai parametri da conoscere.</p>
+</header>
+
+<nav class="card toc" aria-label="Indice">
+ <p class="toc-title">Indice</p>
+ <ol>
+  <li><a href="#definizione">Definizione e funzioni</a></li>
+  <li><a href="#bjt">Il transistor BJT</a></li>
+  <li><a href="#regioni">Le tre regioni operative</a></li>
+  <li><a href="#esempio">Esempio: interruttore con carico resistivo</a></li>
+  <li><a href="#mosfet">Il transistor MOSFET</a></li>
+  <li><a href="#confronto">BJT e MOSFET a confronto</a></li>
+  <li><a href="#parametri">Polarizzazione e parametri da conoscere</a></li>
+  <li><a href="#simulatore">Come leggere il simulatore Transistor Lab</a></li>
+  <li><a href="#sicurezza">Buone pratiche e sicurezza</a></li>
+  <li><a href="#glossario">Glossario</a></li>
+  <li><a href="#ripasso">Domande di ripasso</a></li>
+ </ol>
+</nav>
+
+<a class="card lab" href="transistor_lab.html">
+ <strong>Laboratorio interattivo</strong>
+ <span>Apri il simulatore Transistor Lab e prova a variare corrente di base, guadagno β, alimentazione e resistenza di carico.</span>
+</a>
+
+<section id="definizione">
+ <h2>1. Definizione e funzioni</h2>
+ <p>Il transistor è un dispositivo a semiconduttore a tre o più terminali. La sua funzione fondamentale è controllare una corrente o una tensione mediante un segnale applicato a un terminale di comando.</p>
+ <p>Le due applicazioni più comuni sono l’amplificazione dei segnali e la commutazione elettronica.</p>
+</section>
+
+<section id="bjt">
+ <h2>2. Il transistor BJT</h2>
+ <p>BJT significa <em>Bipolar Junction Transistor</em>. È detto bipolare perché nel trasporto della carica partecipano elettroni e lacune. Le due famiglie principali sono NPN e PNP. Un BJT possiede tre terminali:</p>
+ <ul>
+  <li><strong>Base (B):</strong> terminale di controllo.</li>
+  <li><strong>Collettore (C):</strong> terminale attraverso cui entra o esce la corrente di collettore, secondo il tipo e la convenzione adottata.</li>
+  <li><strong>Emettitore (E):</strong> terminale che emette i portatori; è spesso usato come riferimento del circuito.</li>
+ </ul>
+ <p>Nel BJT NPN, in configurazione tipica a emettitore comune, una piccola corrente di base permette di controllare una corrente maggiore tra collettore ed emettitore. In regione attiva si usa il modello approssimato:</p>
+ <div class="box">
+  <p class="formula">I<sub>C</sub> ≈ β · I<sub>B</sub></p>
+  <p>β (o h<sub>FE</sub>) è il guadagno di corrente continua.</p>
+ </div>
+ <p>β non è una costante perfetta: varia da componente a componente, con la corrente, la temperatura e le condizioni operative. Per progetti reali si consultano sempre datasheet e margini di pilotaggio.</p>
+</section>
+
+<section id="regioni">
+ <h2>3. Le tre regioni operative</h2>
+ <h3>Interdizione</h3>
+ <p>La giunzione base-emettitore non è polarizzata in modo sufficiente. Le correnti sono molto piccole: il transistor si comporta approssimativamente come un interruttore aperto.</p>
+ <h3>Regione attiva</h3>
+ <p>Il BJT è polarizzato in modo da amplificare. Piccole variazioni di I<sub>B</sub> producono variazioni più grandi di I<sub>C</sub>, approssimativamente secondo I<sub>C</sub> = β I<sub>B</sub>.</p>
+ <h3>Saturazione</h3>
+ <p>Il transistor è fortemente pilotato e si comporta come un interruttore chiuso. La corrente è limitata soprattutto dal circuito esterno; V<sub>CE(sat)</sub> è spesso dell’ordine di pochi decimi di volt, ma dipende dal componente e dalle condizioni.</p>
+</section>
+
+<section id="esempio">
+ <h2>4. Esempio: interruttore con carico resistivo</h2>
+ <p>Si consideri un NPN con emettitore a massa, carico R<sub>C</sub> tra +V<sub>CC</sub> e collettore e un segnale che pilota la base tramite una resistenza. Una stima della corrente massima del carico in saturazione è:</p>
+ <div class="box">
+  <p class="formula">I<sub>C(max)</sub> ≈ (V<sub>CC</sub> − V<sub>CE(sat)</sub>) / R<sub>C</sub></p>
+ </div>
+ <p>La corrente richiesta dal modello attivo è β·I<sub>B</sub>. Se questa supera il limite del carico, il transistor entra in saturazione. Per dimensionare il pilotaggio si usa spesso un beta forzato, più prudente del valore nominale h<sub>FE</sub>.</p>
+</section>
+
+<section id="mosfet">
+ <h2>5. Il transistor MOSFET</h2>
+ <p>Il MOSFET (<em>Metal-Oxide-Semiconductor Field-Effect Transistor</em>) è un transistor a effetto di campo. I terminali principali sono Gate, Drain e Source.</p>
+ <p>Il comando avviene tramite la tensione Gate-Source (V<sub>GS</sub>), che controlla il canale conduttivo. Idealmente il gate assorbe pochissima corrente continua, anche se durante le commutazioni occorre caricare e scaricare la sua capacità.</p>
+</section>
+
+<section id="confronto">
+ <h2>6. BJT e MOSFET a confronto</h2>
+ <div class="table-wrap">
+  <table>
+   <thead><tr><th>Aspetto</th><th>BJT</th><th>MOSFET</th></tr></thead>
+   <tbody>
+    <tr><td>Comando</td><td>Corrente di base</td><td>Tensione gate-source</td></tr>
+    <tr><td>Portatori</td><td>Bipolare</td><td>Unipolare (canale)</td></tr>
+    <tr><td>Terminali</td><td>Base, collettore, emettitore</td><td>Gate, drain, source</td></tr>
+    <tr><td>Usi tipici</td><td>Amplificazione analogica, commutazione</td><td>Commutazione efficiente, elettronica di potenza e digitale</td></tr>
+   </tbody>
+  </table>
+ </div>
+</section>
+
+<section id="parametri">
+ <h2>7. Polarizzazione e parametri da conoscere</h2>
+ <ul>
+  <li><strong>V<sub>BE</sub>:</strong> tensione base-emettitore; in un NPN al silicio in conduzione è spesso circa 0,6–0,7 V, ma non è un valore fisso universale.</li>
+  <li><strong>V<sub>CE</sub>:</strong> tensione collettore-emettitore.</li>
+  <li><strong>I<sub>B</sub> e I<sub>C</sub>:</strong> correnti di base e collettore.</li>
+  <li><strong>h<sub>FE</sub> o β:</strong> guadagno di corrente continua.</li>
+  <li><strong>V<sub>CE(sat)</sub>:</strong> tensione collettore-emettitore in saturazione.</li>
+  <li><strong>Potenza dissipata:</strong> in prima approssimazione P ≈ V<sub>CE</sub> · I<sub>C</sub>; va verificata rispetto ai limiti termici del datasheet.</li>
+ </ul>
+</section>
+
+<section id="simulatore">
+ <h2>8. Come leggere il simulatore Transistor Lab</h2>
+ <p>La pagina HTML allegata simula un circuito NPN semplificato in continua. I cursori modificano corrente di base, guadagno β, alimentazione e resistenza di carico.</p>
+ <div class="box">
+  <p class="formula">I<sub>C</sub> = min(β·I<sub>B</sub>, (V<sub>CC</sub> − 0,2 V) / R<sub>C</sub>)</p>
+  <p>Il programma calcola I<sub>C</sub> con questa formula e stima V<sub>CE</sub>.</p>
+ </div>
+ <p>È un modello didattico: non riproduce tutte le caratteristiche fisiche del transistor e non va usato come verifica finale di un progetto.</p>
+ <p><a href="transistor_lab.html">Apri il Laboratorio interattivo</a></p>
+</section>
+
+<section id="sicurezza">
+ <h2>9. Buone pratiche e sicurezza</h2>
+ <div class="note">
+  <p>Controllare sempre piedinatura, tensioni massime, corrente massima, dissipazione e area operativa sicura sul datasheet. Inserire resistenze di limitazione dove necessario.</p>
+  <p>Non collegare direttamente un pin di uscita di microcontrollore a un carico che richiede più corrente di quella ammessa. Nei circuiti reali verificare anche dissipazione, temperatura e comportamento all’avvio.</p>
+ </div>
+</section>
+
+<section id="glossario">
+ <h2>10. Glossario</h2>
+ <div class="card">
+  <dl>
+   <dt>Semiconduttore</dt><dd>Materiale con conducibilità controllabile, per esempio silicio.</dd>
+   <dt>Drogaggio</dt><dd>Introduzione controllata di impurità per modificare le proprietà elettriche del semiconduttore.</dd>
+   <dt>Polarizzazione</dt><dd>Applicazione di tensioni e correnti per fissare il punto di lavoro.</dd>
+   <dt>Punto di lavoro (Q-point)</dt><dd>Valori di tensione e corrente in assenza del segnale variabile.</dd>
+   <dt>SPICE</dt><dd>Famiglia di simulatori circuitali basati su modelli elettrici dei componenti.</dd>
+  </dl>
+ </div>
+</section>
+
+<section id="ripasso">
+ <h2>11. Domande di ripasso</h2>
+ <ol>
+  <li>Quali sono i tre terminali di un BJT?</li>
+  <li>Che cosa distingue interdizione, regione attiva e saturazione?</li>
+  <li>Perché la corrente di collettore non può crescere indefinitamente con β·I<sub>B</sub>?</li>
+  <li>Qual è la differenza fondamentale tra il comando di un BJT e quello di un MOSFET?</li>
+  <li>Perché il valore h<sub>FE</sub> non deve essere considerato perfettamente costante?</li>
+ </ol>
+ <div class="note">
+  <p><strong>Nota:</strong> materiale introduttivo. Per analisi e dimensionamenti reali fare riferimento ai datasheet e a un simulatore SPICE.</p>
+ </div>
+</section>
+
+<footer>
+ <div class="card">
+  <h2>Materiale originale</h2>
+  <ul>
+   <li><a href="appunti_transistor.docx" download>Appunti sul transistor (appunti_transistor.docx)</a></li>
+   <li><a href="transistor_lab.html">Laboratorio interattivo (transistor_lab.html)</a></li>
+  </ul>
+ </div>
+</footer>
+</main>
+</body>
+</html>
