@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le funzioni logaritmiche</title>
+<meta name="description" content="Lezione di matematica per la 5ª superiore sulle funzioni logaritmiche: definizione, grafici, proprietà, equazioni e disequazioni, limiti, derivate, applicazione al pH ed esercizi con soluzioni.">
+<style>
+:root{
+  --bg:#FAFAF7; --surface:#FFFFFF; --ink:#1F2933; --muted:#5B6672;
+  --line:#E4E7EB; --accent:#2F6FEB; --accent-soft:#EAF1FE; --note:#FFF7E0;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:1rem}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+main{max-width:760px;margin:0 auto;padding:2rem 1.1rem 4rem}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+a{color:var(--accent)}
+.tag{
+  display:inline-block;margin:0 0 .6rem;padding:.15rem .7rem;border-radius:99px;
+  background:var(--accent-soft);color:var(--accent);font-size:.85rem;font-weight:600;
+}
+h1{font-size:2.1rem;line-height:1.2;margin:0 0 .6rem}
+.lead{color:var(--muted);font-size:1.08rem;margin:0 0 1.6rem}
+h2{font-size:1.45rem;line-height:1.3;margin:2.8rem 0 .8rem;padding-top:.4rem;border-top:1px solid var(--line)}
+h3{font-size:1.1rem;margin:1.6rem 0 .4rem}
+p{margin:.7rem 0}
+ul,ol{padding-left:1.4rem;margin:.7rem 0}
+li{margin:.3rem 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem 1.2rem;margin:1.1rem 0}
+.card>:first-child{margin-top:0}
+.card>:last-child{margin-bottom:0}
+.key{background:var(--accent-soft);border:1px solid var(--line);border-radius:10px;padding:1rem 1.2rem;margin:1.1rem 0}
+.key>:first-child{margin-top:0}
+.key>:last-child{margin-bottom:0}
+.note{background:var(--note);border:1px solid var(--line);border-radius:10px;padding:.9rem 1.2rem;margin:1.1rem 0}
+.note>:first-child{margin-top:0}
+.note>:last-child{margin-bottom:0}
+.label{font-size:.78rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:0 0 .3rem}
+.formula{font-size:1.2rem;text-align:center;margin:.6rem 0;overflow-x:auto;white-space:nowrap}
+.formula.wrap{white-space:normal}
+.steps{counter-reset:step;list-style:none;padding:0;margin:.8rem 0}
+.steps li{counter-increment:step;position:relative;padding-left:2.4rem;margin:.7rem 0}
+.steps li::before{
+  content:counter(step);position:absolute;left:0;top:.1rem;width:1.7rem;height:1.7rem;border-radius:50%;
+  background:var(--accent);color:#fff;font-size:.9rem;font-weight:700;text-align:center;line-height:1.7rem;
+}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.grid>.card{margin:0}
+@media (max-width:640px){
+  h1{font-size:1.7rem}
+  .grid{grid-template-columns:1fr}
+  .formula{font-size:1.08rem}
+}
+figure{margin:1.3rem 0;text-align:center}
+figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+figcaption{color:var(--muted);font-size:.9rem;margin-top:.4rem}
+details{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.2rem 1.2rem;margin:.8rem 0}
+summary{cursor:pointer;font-weight:600;padding:.6rem 0;color:var(--accent)}
+details[open] summary{border-bottom:1px solid var(--line);margin-bottom:.6rem}
+dl{margin:.7rem 0}
+dt{font-weight:600;margin-top:.5rem}
+dd{margin:0 0 0 1rem}
+nav.toc{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem 1.2rem;margin:1.2rem 0}
+nav.toc p{margin:0 0 .3rem;font-weight:700}
+nav.toc ol{margin:0;columns:2;column-gap:2rem;padding-left:1.3rem}
+nav.toc li{margin:.15rem 0;break-inside:avoid}
+nav.toc a{text-decoration:none}
+nav.toc a:hover{text-decoration:underline}
+nav.toc a.on{font-weight:700}
+@media (max-width:640px){nav.toc ol{columns:1}}
+.ex{margin:1.2rem 0}
+.download{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.6rem}
+.download a{
+  display:inline-block;padding:.5rem 1rem;border:1px solid var(--accent);border-radius:8px;
+  text-decoration:none;font-weight:600;background:var(--surface);
+}
+.download a:hover{background:var(--accent-soft)}
+footer{color:var(--muted);font-size:.9rem;margin-top:2rem}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <p class="tag">Matematica · 5ª superiore</p>
+  <h1>Le funzioni logaritmiche</h1>
+  <p class="lead">Dall'idea intuitiva di logaritmo alle sue applicazioni pratiche, alla risoluzione algebrica e ai primi elementi di analisi matematica: limiti e derivate.</p>
+</header>
+
+<nav class="toc" aria-label="Indice della lezione">
+  <p>In questa pagina</p>
+  <ol>
+    <li><a href="#intro">Introduzione e motivazione</a></li>
+    <li><a href="#definition">Definizione e condizioni di esistenza</a></li>
+    <li><a href="#notation">Notazione: log e ln</a></li>
+    <li><a href="#graph">Analisi grafica</a></li>
+    <li><a href="#properties">Proprietà dei logaritmi</a></li>
+    <li><a href="#equations">Equazioni logaritmiche</a></li>
+    <li><a href="#inequalities">Disequazioni logaritmiche</a></li>
+    <li><a href="#limits">Limiti</a></li>
+    <li><a href="#derivatives">Derivate</a></li>
+    <li><a href="#ph">Applicazione: la scala del pH</a></li>
+    <li><a href="#exercises">Esercizi di verifica</a></li>
+    <li><a href="#originals">Materiale originale</a></li>
+  </ol>
+</nav>
+
+<p>Questa pagina riassume e spiega, in modo discorsivo, lo svolgimento della lezione sulle funzioni logaritmiche. Il percorso parte dalla comprensione intuitiva del concetto di logaritmo e arriva alle applicazioni pratiche, alla risoluzione algebrica e ai primi elementi di analisi.</p>
+
+<!-- 1 -->
+<section id="intro">
+<h2>1. Introduzione e motivazione</h2>
+<p>La lezione si apre con la necessità pratica dei logaritmi. È semplice risolvere un'equazione esponenziale con soluzione intera, come 2<sup>x</sup> = 8, che dà x = 3. Diventa complesso trovare l'esponente quando il risultato non è una potenza esatta della base, ad esempio 2<sup>x</sup> = 5.</p>
+<p>In questo caso sappiamo che x è compreso tra 2 e 3, perché 2<sup>2</sup> = 4 e 2<sup>3</sup> = 8, ma non è un numero intero.</p>
+<div class="key">
+  <p class="label">L'idea chiave</p>
+  <p>Serve l'operazione inversa dell'elevamento a potenza, che permetta di isolare ("abbassare") l'esponente incognito. Il logaritmo nasce proprio per questo:</p>
+  <p class="formula">x = log<sub>2</sub>(5) ≈ 2,32</p>
+</div>
+
+<h3>Dove li troviamo nel mondo reale</h3>
+<p>I logaritmi sono indispensabili in quattro ambiti reali.</p>
+<ol>
+  <li><strong>Sismologia (scala Richter):</strong> misura l'energia sprigionata dai terremoti. Un sisma di magnitudo 6 è 10 volte più intenso di uno di magnitudo 5.</li>
+  <li><strong>Chimica (scala del pH):</strong> determina l'acidità o la basicità di una soluzione tramite la concentrazione di ioni H<sup>+</sup>: pH = −log<sub>10</sub>[H<sup>+</sup>].</li>
+  <li><strong>Acustica (decibel):</strong> descrive l'intensità sonora percepita dall'orecchio umano.</li>
+  <li><strong>Finanza e biologia:</strong> servono per calcolare il tempo di raddoppio di un capitale o la crescita batterica.</li>
+</ol>
+</section>
+
+<!-- 2 -->
+<section id="definition">
+<h2>2. Definizione e condizioni di esistenza</h2>
+<p>Il logaritmo in base <em>a</em> di <em>b</em> è l'esponente <em>x</em> da attribuire alla base <em>a</em> per ottenere l'argomento <em>b</em>.</p>
+<div class="key">
+  <p class="label">Definizione</p>
+  <p class="formula">log<sub>a</sub>(b) = x &nbsp;⟺&nbsp; a<sup>x</sup> = b</p>
+</div>
+
+<div class="key">
+  <p class="label">Condizioni di esistenza (C.E.)</p>
+  <ul>
+    <li><strong>Base:</strong> a &gt; 0 e a ≠ 1</li>
+    <li><strong>Argomento:</strong> b &gt; 0</li>
+  </ul>
+</div>
+<div class="note">
+  <p><strong>Attenzione:</strong> non esiste il logaritmo di un numero negativo o di zero.</p>
+</div>
+
+<h3>Casi particolari immediati</h3>
+<ul>
+  <li>log<sub>a</sub>(1) = 0, perché a<sup>0</sup> = 1</li>
+  <li>log<sub>a</sub>(a) = 1, perché a<sup>1</sup> = a</li>
+</ul>
+
+<h3>Esempi numerici rapidi</h3>
+<div class="card">
+  <ul>
+    <li>log<sub>2</sub>(8) = 3, perché 2<sup>3</sup> = 8</li>
+    <li>log<sub>10</sub>(100) = 2, perché 10<sup>2</sup> = 100</li>
+    <li>log<sub>3</sub>(1/9) = −2, perché 3<sup>−2</sup> = 1/9</li>
+    <li>log<sub>5</sub>(√5) = 1/2, perché 5<sup>1/2</sup> = √5</li>
+    <li>log<sub>2</sub>(−4) = impossibile, perché l'argomento è ≤ 0</li>
+  </ul>
+</div>
+</section>
+
+<!-- 3 -->
+<section id="notation">
+<h2>3. Notazione: i due logaritmi più usati</h2>
+<p>Nella pratica scientifica si usano soprattutto due notazioni.</p>
+<div class="grid">
+  <div class="card">
+    <h3 style="margin-top:0">Logaritmo decimale (base 10)</h3>
+    <p>Si scrive log(x) oppure Log(x). Quando la base non è scritta, si sottintende quasi sempre la base 10, soprattutto nelle calcolatrici scientifiche.</p>
+    <ul>
+      <li>log(10) = 1</li>
+      <li>log(1000) = 3</li>
+      <li>log(0,01) = −2</li>
+    </ul>
+    <p><strong>Ambito:</strong> chimica (pH), fisica (decibel), sismologia.</p>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Logaritmo naturale (base e)</h3>
+    <p>Si scrive ln(x). La base è il numero di Nepero e ≈ 2,71828…, una costante irrazionale fondamentale come π.</p>
+    <ul>
+      <li>ln(e) = 1</li>
+      <li>ln(1) = 0</li>
+      <li>ln(e<sup>3</sup>) = 3</li>
+    </ul>
+    <p><strong>Ambito:</strong> analisi matematica, derivate, crescita continua.</p>
+  </div>
+</div>
+</section>
+
+<!-- 4 -->
+<section id="graph">
+<h2>4. Analisi grafica della funzione logaritmica</h2>
+<p>Studiamo la funzione y = log<sub>a</sub>(x) sul piano cartesiano. Essendo l'inversa della funzione esponenziale y = a<sup>x</sup>, i due grafici sono simmetrici rispetto alla bisettrice del primo e terzo quadrante (la retta y = x).</p>
+
+<div class="key">
+  <p class="label">Caratteristiche di y = log<sub>a</sub>(x)</p>
+  <ul>
+    <li><strong>Dominio:</strong> x &gt; 0, cioè (0, +∞). Il grafico esiste solo a destra dell'asse y.</li>
+    <li><strong>Codominio:</strong> tutto ℝ, cioè (−∞, +∞).</li>
+    <li><strong>Punto fisso:</strong> passa sempre per (1, 0), qualunque sia la base a.</li>
+    <li><strong>Asintoto verticale:</strong> l'asse y (x = 0).</li>
+    <li><strong>Legame con l'esponenziale:</strong> è la funzione inversa di y = a<sup>x</sup>.</li>
+  </ul>
+</div>
+
+<figure>
+  <img src="img/esponenziale-e-logaritmo.png" width="1650" height="1350" loading="lazy"
+       alt="Grafico con la curva esponenziale y = 2 elevato a x che passa per (0, 1), la curva logaritmica y = logaritmo in base 2 di x che passa per (1, 0) e la bisettrice tratteggiata y = x. Le due curve sono simmetriche rispetto alla bisettrice.">
+  <figcaption>Simmetria tra esponenziale (y = 2<sup>x</sup>) e logaritmo (y = log<sub>2</sub>(x)) rispetto alla bisettrice y = x. Nell'immagine originale gli apici e i pedici della legenda non sono visualizzati.</figcaption>
+</figure>
+
+<h3>Base maggiore di 1 e base tra 0 e 1</h3>
+<p>Il grafico cambia comportamento in base al valore della base <em>a</em>.</p>
+<div class="grid">
+  <div class="card">
+    <h3 style="margin-top:0">Caso a &gt; 1</h3>
+    <p>Esempio: y = log<sub>2</sub>(x).</p>
+    <ul>
+      <li>Funzione strettamente <strong>crescente</strong>: all'aumentare di x aumenta anche y.</li>
+      <li>Se x<sub>1</sub> &lt; x<sub>2</sub> ⟹ log<sub>a</sub>(x<sub>1</sub>) &lt; log<sub>a</sub>(x<sub>2</sub>)</li>
+      <li>Per x → 0<sup>+</sup>, y → −∞; per x → +∞, y → +∞.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Caso 0 &lt; a &lt; 1</h3>
+    <p>Esempio: y = log<sub>1/2</sub>(x).</p>
+    <ul>
+      <li>Funzione strettamente <strong>decrescente</strong>: all'aumentare di x il valore di y diminuisce.</li>
+      <li>Se x<sub>1</sub> &lt; x<sub>2</sub> ⟹ log<sub>a</sub>(x<sub>1</sub>) &gt; log<sub>a</sub>(x<sub>2</sub>) (verso invertito!)</li>
+      <li>Per x → 0<sup>+</sup>, y → +∞; per x → +∞, y → −∞.</li>
+    </ul>
+  </div>
+</div>
+<p>Questo comportamento è fondamentale per le disequazioni.</p>
+
+<figure>
+  <img src="img/logaritmo-base-maggiore-e-minore-di-1.png" width="1650" height="1350" loading="lazy"
+       alt="Grafico con due curve che passano per (1, 0) e hanno l'asse y come asintoto verticale tratteggiato. La curva blu, con base maggiore di 1, sale lentamente verso destra. La curva rossa, con base tra 0 e 1, scende verso destra.">
+  <figcaption>Confronto grafico: in blu y = log<sub>2</sub>(x), crescente (a &gt; 1); in rosso y = log<sub>1/2</sub>(x), decrescente (0 &lt; a &lt; 1). Nell'immagine originale i pedici della legenda non sono visualizzati.</figcaption>
+</figure>
+</section>
+
+<!-- 5 -->
+<section id="properties">
+<h2>5. Proprietà dei logaritmi</h2>
+<p>Quattro regole operazionali fondamentali permettono di trasformare e semplificare le espressioni logaritmiche.</p>
+
+<div class="key">
+  <p class="label">1. Logaritmo di un prodotto</p>
+  <p class="formula">log<sub>a</sub>(x · y) = log<sub>a</sub>(x) + log<sub>a</sub>(y)</p>
+  <p>Trasforma un prodotto in una somma. Esempio: log<sub>2</sub>(4 · 8) = log<sub>2</sub>(4) + log<sub>2</sub>(8) = 2 + 3 = 5.</p>
+</div>
+<div class="key">
+  <p class="label">2. Logaritmo di un quoziente</p>
+  <p class="formula">log<sub>a</sub>(x / y) = log<sub>a</sub>(x) − log<sub>a</sub>(y)</p>
+  <p>Trasforma una divisione in una differenza. Esempio: log<sub>3</sub>(27 / 3) = log<sub>3</sub>(27) − log<sub>3</sub>(3) = 3 − 1 = 2.</p>
+</div>
+<div class="key">
+  <p class="label">3. Logaritmo di una potenza</p>
+  <p class="formula">log<sub>a</sub>(x<sup>k</sup>) = k · log<sub>a</sub>(x)</p>
+  <p>Porta l'esponente davanti al logaritmo. Esempio: log<sub>5</sub>(25<sup>3</sup>) = 3 · log<sub>5</sub>(25) = 3 · 2 = 6.</p>
+</div>
+<div class="key">
+  <p class="label">4. Formula del cambiamento di base</p>
+  <p class="formula wrap">log<sub>a</sub>(b) = ln(b) / ln(a) = log(b) / log(a)</p>
+  <p>Permette di calcolare qualsiasi logaritmo con la calcolatrice. Esempio: log<sub>3</sub>(7) = ln(7) / ln(3) ≈ 1,77.</p>
+</div>
+
+<div class="note">
+  <p class="label">Attenzione agli errori comuni</p>
+  <p class="formula wrap">log<sub>a</sub>(x + y) ≠ log<sub>a</sub>(x) + log<sub>a</sub>(y)</p>
+  <p class="formula wrap">log<sub>a</sub>(x) / log<sub>a</sub>(y) ≠ log<sub>a</sub>(x − y)</p>
+  <p>Non si può scomporre il logaritmo di una somma.</p>
+</div>
+</section>
+
+<!-- 6 -->
+<section id="equations">
+<h2>6. Equazioni logaritmiche</h2>
+<p>Le proprietà si applicano alla risoluzione di equazioni logaritmiche con un metodo strutturato in tre passi.</p>
+<ol class="steps">
+  <li><strong>Condizioni di esistenza (C.E.).</strong> Imponi tutti gli argomenti dei logaritmi strettamente maggiori di zero (&gt; 0).</li>
+  <li><strong>Riduci alla forma base.</strong> Usa le proprietà per arrivare a log<sub>a</sub>(A(x)) = log<sub>a</sub>(B(x)).</li>
+  <li><strong>Uguaglia gli argomenti.</strong> Risolvi A(x) = B(x) e verifica che le soluzioni rispettino le C.E. trovate al passo 1.</li>
+</ol>
+
+<h3>Esempio guidato</h3>
+<div class="card">
+  <p><strong>Risolvi:</strong> log<sub>2</sub>(x) + log<sub>2</sub>(x − 2) = 3</p>
+  <ol>
+    <li><strong>C.E.:</strong> x &gt; 0 e x − 2 &gt; 0 ⟹ x &gt; 2</li>
+    <li><strong>Proprietà del prodotto e riscrittura di 3:</strong><br>
+      log<sub>2</sub>[x(x − 2)] = log<sub>2</sub>(8), poiché 2<sup>3</sup> = 8</li>
+    <li><strong>Uguaglio gli argomenti:</strong><br>
+      x<sup>2</sup> − 2x = 8 ⟹ x<sup>2</sup> − 2x − 8 = 0<br>
+      Soluzioni: x<sub>1</sub> = 4 e x<sub>2</sub> = −2</li>
+    <li><strong>Confronto con le C.E. (x &gt; 2):</strong> <strong>x = 4 accettabile</strong>, x = −2 scartata.</li>
+  </ol>
+</div>
+</section>
+
+<!-- 7 -->
+<section id="inequalities">
+<h2>7. Disequazioni logaritmiche</h2>
+<p>Si imposta un sistema tra le condizioni di esistenza e la disequazione tra gli argomenti. Occorre la massima attenzione al valore della base <em>a</em>.</p>
+
+<div class="key">
+  <p class="label">Il verso dipende dalla base</p>
+  <ul>
+    <li><strong>Se a &gt; 1</strong> (funzione crescente): log<sub>a</sub>(A(x)) &gt; log<sub>a</sub>(B(x)) ⟹ A(x) &gt; B(x). Il verso si conserva.</li>
+    <li><strong>Se 0 &lt; a &lt; 1</strong> (funzione decrescente): log<sub>a</sub>(A(x)) &gt; log<sub>a</sub>(B(x)) ⟹ A(x) &lt; B(x). Il verso si inverte!</li>
+  </ul>
+</div>
+<p><strong>Schema a sistema:</strong> metti sempre a sistema le condizioni di esistenza con la disequazione tra gli argomenti.</p>
+
+<h3>Esempio guidato (base minore di 1)</h3>
+<div class="card">
+  <p><strong>Risolvi:</strong> log<sub>1/3</sub>(x − 1) &gt; 2</p>
+  <ul>
+    <li>Riscrivo 2 come logaritmo in base 1/3: 2 = log<sub>1/3</sub>((1/3)<sup>2</sup>) = log<sub>1/3</sub>(1/9)</li>
+    <li>Imposto il sistema (C.E. e verso invertito, poiché 0 &lt; 1/3 &lt; 1):
+      <ol>
+        <li>x − 1 &gt; 0 ⟹ x &gt; 1</li>
+        <li>x − 1 &lt; 1/9 ⟹ x &lt; 10/9</li>
+      </ol>
+    </li>
+    <li>Soluzione finale (intersezione): <strong>1 &lt; x &lt; 10/9</strong></li>
+  </ul>
+</div>
+</section>
+
+<!-- 8 -->
+<section id="limits">
+<h2>8. Cenni di analisi: i limiti</h2>
+<p>In questa lezione si introducono i concetti di limite e derivata, centrali nel programma del quinto anno. Nei limiti si osserva il comportamento della funzione agli estremi del suo dominio (0, +∞).</p>
+
+<div class="grid">
+  <div class="card">
+    <h3 style="margin-top:0">Caso a &gt; 1 (es. y = ln(x))</h3>
+    <p>Per x → 0<sup>+</sup>:</p>
+    <p class="formula">lim<sub>x→0<sup>+</sup></sub> ln(x) = −∞</p>
+    <p>La retta x = 0 (asse y) è un asintoto verticale.</p>
+    <p>Per x → +∞:</p>
+    <p class="formula">lim<sub>x→+∞</sub> ln(x) = +∞</p>
+    <p>Cresce all'infinito, ma molto lentamente, più lentamente di qualsiasi potenza x<sup>n</sup>.</p>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Caso 0 &lt; a &lt; 1 (es. y = log<sub>1/2</sub>(x))</h3>
+    <p>Per x → 0<sup>+</sup>:</p>
+    <p class="formula">lim<sub>x→0<sup>+</sup></sub> log<sub>1/2</sub>(x) = +∞</p>
+    <p>L'asse y (x = 0) resta un asintoto verticale.</p>
+    <p>Per x → +∞:</p>
+    <p class="formula">lim<sub>x→+∞</sub> log<sub>1/2</sub>(x) = −∞</p>
+    <p>La funzione scende verso −∞ man mano che x aumenta.</p>
+  </div>
+</div>
+<p>In sintesi, per 0 &lt; a &lt; 1 i segni degli infiniti si invertono rispetto al caso a &gt; 1.</p>
+</section>
+
+<!-- 9 -->
+<section id="derivatives">
+<h2>9. Cenni di analisi: le derivate</h2>
+<p>Per il calcolo differenziale valgono tre regole di derivazione.</p>
+
+<div class="key">
+  <p class="label">1. Logaritmo naturale</p>
+  <p class="formula">D[ ln(x) ] = 1 / x</p>
+  <p>Per ogni x &gt; 0 nel dominio, la derivata 1/x è sempre positiva: ciò conferma che ln(x) è sempre strettamente crescente.</p>
+</div>
+<div class="key">
+  <p class="label">2. Logaritmo in base generica a</p>
+  <p class="formula">D[ log<sub>a</sub>(x) ] = 1 / (x · ln(a))</p>
+  <p>Si ricava usando il cambiamento di base log<sub>a</sub>(x) = ln(x) / ln(a). Se 0 &lt; a &lt; 1, ln(a) &lt; 0 e la derivata è negativa: la funzione è decrescente.</p>
+</div>
+<div class="key">
+  <p class="label">3. Funzione composta (regola della catena)</p>
+  <p class="formula">D[ ln(f(x)) ] = f'(x) / f(x)</p>
+  <p>Fondamentale negli esercizi! Esempio: se y = ln(x<sup>2</sup> + 1), allora y' = 2x / (x<sup>2</sup> + 1).</p>
+</div>
+</section>
+
+<!-- 10 -->
+<section id="ph">
+<h2>10. Applicazione pratica: la scala del pH</h2>
+<p>La parte conclusiva della lezione mette in pratica la teoria con un problema di chimica: calcolare l'acidità del succo di limone, la concentrazione di ioni nell'acqua pura e la variazione di concentrazione nelle piogge acide.</p>
+<div class="key">
+  <p class="label">Il modello matematico</p>
+  <p class="formula">pH = −log<sub>10</sub>[H<sup>+</sup>]</p>
+  <p>dove [H<sup>+</sup>] è la concentrazione di ioni idrogeno in mol/L.</p>
+</div>
+
+<figure>
+  <img src="img/scala-ph.png" width="3300" height="660" loading="lazy"
+       alt="Scala del pH da 0 a 14 con caselle colorate dal rosso al viola. Tre frecce indicano il succo di limone (pH 2, acido), l'acqua pura (pH 7, neutro) e sapone o candeggina (pH da 10 a 13, basico).">
+  <figcaption>La scala del pH: succo di limone (pH = 2, acido), acqua pura (pH = 7, neutro), sapone e candeggina (pH = 10–13, basico).</figcaption>
+</figure>
+
+<ol>
+  <li>Calcola il pH del succo di limone, sapendo che [H<sup>+</sup>] = 10<sup>−2</sup> mol/L.</li>
+  <li>Qual è la concentrazione [H<sup>+</sup>] dell'acqua pura, che ha pH = 7 (neutro)?</li>
+  <li>Di quanto aumenta [H<sup>+</sup>] passando da pH = 7 (acqua) a pH = 4 (pioggia acida)?</li>
+</ol>
+
+<details>
+  <summary>Soluzione commentata</summary>
+  <ol>
+    <li>pH = −log<sub>10</sub>(10<sup>−2</sup>) = −(−2) = <strong>2</strong> (ambiente fortemente acido).</li>
+    <li>7 = −log<sub>10</sub>[H<sup>+</sup>] ⟹ log<sub>10</sub>[H<sup>+</sup>] = −7 ⟹ <strong>[H<sup>+</sup>] = 10<sup>−7</sup> mol/L</strong>.</li>
+    <li>Da pH 7 a pH 4 ci sono 3 unità di differenza: la concentrazione di ioni H<sup>+</sup> aumenta di 10<sup>3</sup> = <strong>1000 volte</strong>!</li>
+  </ol>
+</details>
+</section>
+
+<!-- 11 -->
+<section id="exercises">
+<h2>11. Esercizi di verifica</h2>
+<p>Quattro esercizi per metterti alla prova: un dominio, un'equazione, una disequazione e una derivata composta. Prova a risolverli, poi apri la soluzione commentata per l'autovalutazione.</p>
+
+<div class="card ex">
+  <p class="label">Esercizio 1 · Dominio</p>
+  <p>Determina il dominio della seguente funzione logaritmica:</p>
+  <p class="formula">y = ln(4 − x<sup>2</sup>)</p>
+  <details>
+    <summary>Soluzione</summary>
+    <ul>
+      <li>Argomento &gt; 0: 4 − x<sup>2</sup> &gt; 0</li>
+      <li>Cambio segno: x<sup>2</sup> − 4 &lt; 0</li>
+      <li>Radici: x = ±2. Si prendono i valori interni.</li>
+    </ul>
+    <p><strong>Dominio: −2 &lt; x &lt; 2</strong></p>
+  </details>
+</div>
+
+<div class="card ex">
+  <p class="label">Esercizio 2 · Equazione</p>
+  <p>Risolvi la seguente equazione logaritmica (ricorda le C.E.!):</p>
+  <p class="formula">log<sub>3</sub>(2x + 1) = 2</p>
+  <details>
+    <summary>Soluzione</summary>
+    <ul>
+      <li>C.E.: 2x + 1 &gt; 0 ⟹ x &gt; −1/2</li>
+      <li>Definizione: 2x + 1 = 3<sup>2</sup> ⟹ 2x + 1 = 9</li>
+      <li>Risolvo: 2x = 8 ⟹ x = 4</li>
+      <li>Poiché 4 &gt; −1/2, x = 4 è accettabile.</li>
+    </ul>
+    <p><strong>Soluzione: x = 4</strong></p>
+  </details>
+</div>
+
+<div class="card ex">
+  <p class="label">Esercizio 3 · Disequazione</p>
+  <p>Risolvi la seguente disequazione logaritmica:</p>
+  <p class="formula">log<sub>2</sub>(x − 3) ≤ 1</p>
+  <details>
+    <summary>Soluzione</summary>
+    <ul>
+      <li>La base è a = 2 &gt; 1, quindi il verso della disequazione si conserva.</li>
+      <li>Scrivo 1 come log<sub>2</sub>(2).</li>
+      <li>Imposto il sistema (C.E. e disequazione):
+        <ol>
+          <li>x − 3 &gt; 0 ⟹ x &gt; 3</li>
+          <li>x − 3 ≤ 2 ⟹ x ≤ 5</li>
+        </ol>
+      </li>
+    </ul>
+    <p><strong>Soluzione finale: 3 &lt; x ≤ 5</strong></p>
+  </details>
+</div>
+
+<div class="card ex">
+  <p class="label">Esercizio 4 · Analisi (derivata)</p>
+  <p>Calcola la derivata prima della funzione composta:</p>
+  <p class="formula">y = ln(3x<sup>2</sup> + 1)</p>
+  <details>
+    <summary>Soluzione</summary>
+    <ul>
+      <li>Uso la regola della catena per le funzioni composte: D[ ln(f(x)) ] = f'(x) / f(x).</li>
+      <li>Qui f(x) = 3x<sup>2</sup> + 1, la cui derivata è f'(x) = 6x.</li>
+      <li>Sostituendo nella formula otteniamo il risultato.</li>
+    </ul>
+    <p><strong>y' = 6x / (3x<sup>2</sup> + 1)</strong></p>
+  </details>
+</div>
+</section>
+
+<section id="originals">
+<h2>Materiale originale</h2>
+<div class="card">
+  <p>Questa pagina unisce due documenti della lezione. Puoi scaricare gli originali.</p>
+  <div class="download">
+    <a href="Lezione_Funzioni_Logaritmiche.pptx" download>Slide della lezione (.pptx, 15 slide)</a>
+    <a href="Spiegazione_Lezione_Funzioni_Logaritmiche.docx" download>Spiegazione della lezione (.docx)</a>
+  </div>
+</div>
+</section>
+
+<footer>Matematica · 5ª superiore · Le funzioni logaritmiche</footer>
+</main>
+
+<script>
+// Highlight the table-of-contents link of the section currently in view.
+(function () {
+  var links = document.querySelectorAll('nav.toc a');
+  var byId = {};
+  links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+  if (!('IntersectionObserver' in window)) return;
+  var obs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        links.forEach(function (a) { a.classList.remove('on'); });
+        byId[e.target.id].classList.add('on');
+      }
+    });
+  }, { rootMargin: '0px 0px -70% 0px' });
+  document.querySelectorAll('main section[id]').forEach(function (s) {
+    if (byId[s.id]) obs.observe(s);
+  });
+})();
+</script>
+</body>
+</html>
