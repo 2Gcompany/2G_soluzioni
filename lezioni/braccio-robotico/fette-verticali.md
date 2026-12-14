@@ -72,4 +72,4 @@ Come studente voglio comandare il braccio senza cavo, tramite il LOLIN V3.
 
 ## Stato del prototipo
 
-`prototipo/index.html` contiene una prima versione delle fette 1, 2, 3, 4 e 6. Mancano i limiti (fetta 5) e la parte di accessibilità della definizione di fatto: focus sul titolo, annunci per lettori di schermo e controllo a 360 px.
+`prototipo/braccio_simulazione.html` contiene una prima versione delle fette 1, 2, 3, 4 e 6. Mancano i limiti (fetta 5) e la parte di accessibilità della definizione di fatto: focus sul titolo, annunci per lettori di schermo e controllo a 360 px.
