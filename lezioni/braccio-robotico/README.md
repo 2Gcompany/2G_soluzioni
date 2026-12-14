@@ -8,7 +8,7 @@ Pagina web per capire come si muove un braccio robotico a tre giunti con pinza. 
 docker compose up -d --build
 ```
 
-Poi apri [http://localhost:8080](http://localhost:8080). Per fermare tutto: `docker compose down`.
+Poi apri [http://localhost:8080/](http://localhost:8080/). Per fermare tutto: `docker compose down`.
 
 Senza Docker: fai doppio clic su `prototipo/index.html`.
 
