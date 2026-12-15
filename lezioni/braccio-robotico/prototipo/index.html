@@ -1,241 +1,563 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Braccio robotico – simulazione</title>
+<title>Simulatore 3D UR3e · Braccio robotico</title>
+<meta name="description" content="Simulatore 3D di un braccio robotico a 6 assi tipo UR3e con cinematica inversa, sequenze, demo pick and place e comandi seriali Arduino.">
 <style>
-  :root {
-    --sfondo: #e8edf1;
-    --pannello: #ffffff;
-    --inchiostro: #12303a;
-    --tenue: #5b7480;
-    --linea: #c5d2da;
-    --segnale: #f2b705;
-    --segnale-scuro: #8a6700;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
-    background: var(--sfondo);
-    color: var(--inchiostro);
-    line-height: 1.5;
-  }
-  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
-  h1 { font-size: 1.6rem; margin: 0 0 4px; }
-  p.sotto { margin: 0 0 20px; color: var(--tenue); }
-  .griglia { display: grid; grid-template-columns: 1fr 300px; gap: 16px; }
-  @media (max-width: 760px) { .griglia { grid-template-columns: 1fr; } }
-  .scheda { background: var(--pannello); border: 1px solid var(--linea); border-radius: 10px; padding: 16px; }
-  canvas { width: 100%; height: auto; display: block; border-radius: 6px; background: #f5f8fa; }
-  h2 { font-size: 1rem; margin: 0 0 12px; }
-  .giunto { margin-bottom: 14px; }
-  .giunto label { display: flex; justify-content: space-between; font-size: .92rem; }
-  .giunto output { font-variant-numeric: tabular-nums; color: var(--tenue); }
-  input[type=range] { width: 100%; accent-color: var(--segnale-scuro); }
-  .posizioni { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-  button {
-    font: inherit; padding: 8px 12px; border-radius: 6px; cursor: pointer;
-    border: 1px solid var(--inchiostro); background: var(--pannello); color: var(--inchiostro);
-  }
-  button:hover { background: var(--segnale); }
-  :focus-visible { outline: 3px solid var(--inchiostro); outline-offset: 2px; }
-  details { margin-top: 16px; }
-  summary { cursor: pointer; font-weight: 600; }
-  code, pre { font-family: Consolas, "Courier New", monospace; }
-  pre { background: var(--inchiostro); color: #fff; padding: 12px; border-radius: 6px; overflow-x: auto; margin: 10px 0 0; }
-  .avviso { margin-top: 16px; padding: 10px 14px; border-left: 4px solid var(--segnale); background: #fff8e0; font-size: .92rem; }
-  table { border-collapse: collapse; width: 100%; font-size: .9rem; margin-top: 10px; }
-  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--linea); vertical-align: top; }
+:root{--bg:#e8edf1;--panel:#f7f9fb;--ink:#14213d;--muted:#5b6b80;--line:#c9d3de;--accent:#0f7a85;--accent-ink:#fff;--warn:#c2410c;--log:#0f1722;--logtxt:#a7f3d0;--floor:#dfe6ec;--gridc:#9fb0c3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161f;--panel:#182130;--ink:#e6edf5;--muted:#93a4b8;--line:#2a3648;--accent:#2ec4c6;--accent-ink:#062b2c;--warn:#fb923c;--floor:#1b2536;--gridc:#3b4c64}}
+:root[data-theme="dark"]{--bg:#10161f;--panel:#182130;--ink:#e6edf5;--muted:#93a4b8;--line:#2a3648;--accent:#2ec4c6;--accent-ink:#062b2c;--warn:#fb923c;--floor:#1b2536;--gridc:#3b4c64}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.65rem 1.1rem;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:1.15rem;font-weight:700;letter-spacing:-.01em}
+header p{font-size:.8rem;color:var(--muted)}
+button{font:inherit;font-size:.86rem;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:.4rem .75rem}
+button:hover{border-color:var(--accent)}
+button.primary,button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button.danger{background:#c62828;border-color:#c62828;color:#fff;font-weight:700}
+main{flex:1;display:grid;grid-template-columns:1fr 380px;gap:1rem;padding:1rem;min-height:0}
+#stage{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:linear-gradient(var(--panel),var(--bg));min-height:380px;touch-action:none;cursor:grab}
+#stage:active{cursor:grabbing}
+#hud{position:absolute;left:12px;bottom:10px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);background:color-mix(in srgb,var(--panel) 88%,transparent);padding:.35rem .6rem;border-radius:8px;border:1px solid var(--line);pointer-events:none}
+#hint{position:absolute;right:12px;top:10px;font-size:12px;color:var(--muted);pointer-events:none}
+#banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#c62828;color:#fff;font-weight:700;padding:.35rem .9rem;border-radius:8px;display:none}
+#nogl{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:2rem;text-align:center;color:var(--warn)}
+aside{display:flex;flex-direction:column;gap:.8rem;overflow:auto;min-height:0}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.8rem .95rem}
+h2{font-size:.92rem;margin-bottom:.55rem}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:.3rem;margin-bottom:.7rem}
+.tabs button{padding:.4rem .2rem;font-size:.8rem}
+.joint{display:grid;grid-template-columns:1fr auto;gap:.05rem .6rem;margin-bottom:.55rem}
+.joint label{font-weight:600;font-size:.84rem}
+.joint output{font:600 .82rem ui-monospace,Menlo,Consolas,monospace;color:var(--accent)}
+.joint input{grid-column:1/-1;width:100%;accent-color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.note{font-size:.82rem;color:var(--muted);margin:.4rem 0}
+.note.err{color:var(--warn)}
+#log{background:var(--log);color:var(--logtxt);font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;border-radius:8px;padding:.6rem;height:110px;overflow:auto;white-space:pre-wrap}
+details{font-size:.85rem}summary{cursor:pointer;font-weight:600}
+pre{background:var(--log);color:#e2e8f0;font:11.5px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:.7rem;border-radius:8px;overflow:auto;margin-top:.5rem}
+label.chk{font-size:.84rem;display:flex;gap:.35rem;align-items:center}
+@media (max-width:900px){main{grid-template-columns:1fr}#stage{height:58vh}}
 </style>
 </head>
 <body>
+<header>
+  <div><h1>Simulatore 3D · braccio a 6 assi tipo UR3e</h1><p>Cinematica reale, 4 modalità, comandi seriali per Arduino</p></div>
+  <button id="theme" aria-label="Cambia tema chiaro o scuro">Tema</button>
+</header>
 <main>
-  <h1>Braccio robotico – simulazione</h1>
-  <p class="sotto">Muovi i giunti con i cursori e guarda come cambia la posizione della pinza.</p>
-
-  <div class="griglia">
-    <div class="scheda">
-      <canvas id="tela" width="640" height="420" aria-label="Disegno del braccio robotico visto di lato"></canvas>
-    </div>
-
-    <div class="scheda">
-      <h2>Giunti</h2>
-      <div id="comandi"></div>
-      <h2>Posizioni pronte</h2>
-      <div class="posizioni">
-        <button data-pos="riposo">Riposo</button>
-        <button data-pos="alto">In alto</button>
-        <button data-pos="afferra">Afferra</button>
-        <button data-pos="saluta">Saluta</button>
+  <div id="stage" aria-label="Vista 3D del braccio: trascina per ruotare, rotella per lo zoom">
+    <div id="hint">Trascina per ruotare · rotella per lo zoom</div>
+    <div id="banner">ARRESTO DI EMERGENZA</div>
+    <div id="nogl">WebGL non disponibile in questo browser o anteprima. Apri il file con Chrome, Edge o Firefox.</div>
+    <div id="hud"></div>
+  </div>
+  <aside>
+    <section>
+      <h2>Controllo generale</h2>
+      <div class="row">
+        <button id="estop" class="danger">Arresto emergenza</button>
+        <label class="chk"><input type="checkbox" id="trail" checked> Traccia TCP</label>
+        <button id="clrTrail">Pulisci</button>
       </div>
-    </div>
-  </div>
+      <div id="speedHost" style="margin-top:.6rem"></div>
+      <div class="row" id="cams"></div>
+    </section>
 
-  <div class="scheda" style="margin-top:16px">
-    <h2>Posizione della pinza</h2>
-    <p style="margin:0">x = <strong id="px">0</strong> mm &nbsp; y = <strong id="py">0</strong> mm</p>
-    <details>
-      <summary>Per curiosi: il comando per l'Arduino</summary>
-      <p>Ogni volta che muovi un cursore, la simulazione prepara la riga che il braccio vero riceverebbe sulla porta seriale:</p>
-      <pre id="comando">S90 G90 P90 C40</pre>
-      <table>
-        <tr><th>Lettera</th><th>Giunto</th><th>Valori</th></tr>
-        <tr><td>S</td><td>Spalla</td><td>0–180°</td></tr>
-        <tr><td>G</td><td>Gomito</td><td>0–180°</td></tr>
-        <tr><td>P</td><td>Polso</td><td>0–180°</td></tr>
-        <tr><td>C</td><td>Pinza (apertura)</td><td>0–100 %</td></tr>
-      </table>
-    </details>
-  </div>
+    <section>
+      <div class="tabs" role="tablist" id="tabs">
+        <button data-m="joint" role="tab">Giunti</button>
+        <button data-m="cart" role="tab">Cartesiano</button>
+        <button data-m="seq" role="tab">Sequenza</button>
+        <button data-m="demo" role="tab">Demo</button>
+      </div>
+      <div id="p-joint">
+        <div id="jointHost"></div>
+        <div class="row" id="presets"></div>
+        <p class="note">Ogni giunto ruota di ±180°. Il braccio si muove nello spazio dei giunti (MoveJ).</p>
+      </div>
+      <div id="p-cart" hidden>
+        <div id="cartHost"></div>
+        <p class="note" id="cartStatus">Muovi il TCP: la cinematica inversa calcola gli angoli e mantiene la pinza rivolta verso il basso (MoveL).</p>
+      </div>
+      <div id="p-seq" hidden>
+        <div class="row">
+          <button id="savePose">Salva posa</button>
+          <button id="play" class="primary">Riproduci</button>
+          <button id="clearPoses">Svuota</button>
+          <label class="chk"><input type="checkbox" id="loop" checked> Ciclo</label>
+        </div>
+        <p class="note" id="poses"></p>
+        <div id="seqSliders"></div>
+        <p class="note">Muovi i giunti con gli slider qui sotto, salva più pose e riproducile in sequenza.</p>
+      </div>
+      <div id="p-demo" hidden>
+        <div class="row"><button id="demoBtn" class="primary">Avvia pick &amp; place</button><button id="demoReset">Riporta il pezzo in A</button></div>
+        <p class="note" id="demoTxt">Il braccio prende il cubo tra A (verde acqua) e B (corallo) e lo sposta avanti e indietro.</p>
+      </div>
+    </section>
 
-  <p class="avviso"><strong>Attenzione:</strong> la simulazione non è collegata a nessun braccio vero. Nessun comando viene inviato, serve solo a capire come funziona.</p>
+    <section>
+      <h2>Monitor seriale</h2>
+      <div id="log" role="log" aria-live="off"></div>
+      <div class="row" style="margin-top:.55rem">
+        <button id="connect">Collega Arduino</button>
+        <button id="clearLog">Pulisci</button>
+      </div>
+      <p class="note" id="status">Non collegato: i comandi compaiono solo qui sopra.</p>
+    </section>
+
+    <section>
+      <details><summary>Sketch Arduino di esempio</summary><pre id="sketch"></pre></details>
+    </section>
+  </aside>
 </main>
 
 <script>
-(function () {
-  // Lunghezze dei segmenti in millimetri (valori di esempio)
-  var L1 = 130, L2 = 110, L3 = 60;
-  var SCALA = 1.6;               // pixel per millimetro
-  var BASE_X = 200, BASE_Y = 360; // posizione della base sulla tela
-
-  var giunti = [
-    { id: "spalla", nome: "Spalla", lettera: "S", min: 0, max: 180, unita: "°", valore: 90 },
-    { id: "gomito", nome: "Gomito", lettera: "G", min: 0, max: 180, unita: "°", valore: 90 },
-    { id: "polso",  nome: "Polso",  lettera: "P", min: 0, max: 180, unita: "°", valore: 90 },
-    { id: "pinza",  nome: "Pinza (apertura)", lettera: "C", min: 0, max: 100, unita: "%", valore: 40 }
-  ];
-
-  var posizioni = {
-    riposo:  [90, 160, 90, 20],
-    alto:    [90, 90, 90, 60],
-    afferra: [35, 60, 110, 90],
-    saluta:  [120, 70, 60, 100]
-  };
-
-  var tela = document.getElementById("tela");
-  var ctx = tela.getContext("2d");
-  var contenitore = document.getElementById("comandi");
-  var cursori = {};
-  var uscite = {};
-
-  giunti.forEach(function (g) {
-    var riga = document.createElement("div");
-    riga.className = "giunto";
-    riga.innerHTML = '<label for="' + g.id + '">' + g.nome +
-      ' <output id="out-' + g.id + '"></output></label>' +
-      '<input type="range" id="' + g.id + '" min="' + g.min + '" max="' + g.max + '" value="' + g.valore + '">';
-    contenitore.appendChild(riga);
-    cursori[g.id] = riga.querySelector("input");
-    uscite[g.id] = riga.querySelector("output");
-    cursori[g.id].addEventListener("input", function () {
-      g.valore = Number(cursori[g.id].value);
-      disegna();
-    });
-  });
-
-  function rad(gradi) { return gradi * Math.PI / 180; }
-
-  function punti() {
-    var s = giunti[0].valore, g = giunti[1].valore, p = giunti[2].valore;
-    // Angoli assoluti: 90 = il segmento prosegue dritto rispetto al precedente
-    var a1 = s;
-    var a2 = a1 + (g - 90);
-    var a3 = a2 + (p - 90);
-    var p0 = { x: 0, y: 0 };
-    var p1 = { x: p0.x + L1 * Math.cos(rad(a1)), y: p0.y + L1 * Math.sin(rad(a1)) };
-    var p2 = { x: p1.x + L2 * Math.cos(rad(a2)), y: p1.y + L2 * Math.sin(rad(a2)) };
-    var p3 = { x: p2.x + L3 * Math.cos(rad(a3)), y: p2.y + L3 * Math.sin(rad(a3)) };
-    return { p0: p0, p1: p1, p2: p2, p3: p3, a3: a3 };
+const D2R=Math.PI/180, R2D=180/Math.PI;
+const M={
+  id:()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],
+  mul(a,b){const r=new Array(16).fill(0);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[i*4+k]*b[k*4+j];r[i*4+j]=s;}return r;},
+  tr(x,y,z){const m=M.id();m[3]=x;m[7]=y;m[11]=z;return m;},
+  rotX(a){const c=Math.cos(a),s=Math.sin(a);return [1,0,0,0,0,c,-s,0,0,s,c,0,0,0,0,1];},
+  rotY(a){const c=Math.cos(a),s=Math.sin(a);return [c,0,s,0,0,1,0,0,-s,0,c,0,0,0,0,1];},
+  rotZ(a){const c=Math.cos(a),s=Math.sin(a);return [c,-s,0,0,s,c,0,0,0,0,1,0,0,0,0,1];},
+  pt(m,p){return [m[0]*p[0]+m[1]*p[1]+m[2]*p[2]+m[3],m[4]*p[0]+m[5]*p[1]+m[6]*p[2]+m[7],m[8]*p[0]+m[9]*p[1]+m[10]*p[2]+m[11]];},
+  T(m){return [m[0],m[4],m[8],m[12],m[1],m[5],m[9],m[13],m[2],m[6],m[10],m[14],m[3],m[7],m[11],m[15]];}
+};
+// Parametri DH reali del Universal Robots UR3e (metri)
+const UR={d1:.15185,a2:-.24355,a3:-.2132,d4:.13105,d5:.08535,d6:.0921};
+const DH=[[UR.d1,0,Math.PI/2],[0,UR.a2,0],[0,UR.a3,0],[UR.d4,0,Math.PI/2],[UR.d5,0,-Math.PI/2],[UR.d6,0,0]];
+// Cinematica diretta: per ogni giunto A = telaio dopo la rotazione, F = telaio dopo la trasformazione DH completa
+function fk(q){
+  let F=M.id();const out=[];
+  for(let i=0;i<6;i++){
+    const A=M.mul(F,M.rotZ(q[i]));
+    F=M.mul(M.mul(M.mul(A,M.tr(0,0,DH[i][0])),M.tr(DH[i][1],0,0)),M.rotX(DH[i][2]));
+    out.push({A,F});
   }
-
-  function aPixel(p) { return { x: BASE_X + p.x * SCALA, y: BASE_Y - p.y * SCALA }; }
-
-  function segmento(a, b, spessore, colore) {
-    ctx.strokeStyle = colore;
-    ctx.lineWidth = spessore;
-    ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  return out;
+}
+function tcp(q){const f=fk(q)[5].F;return {p:[f[3],f[7],f[11]],z:[f[2],f[6],f[10]]};}
+function solve(A,b){
+  const n=b.length;A=A.map((r,i)=>[...r,b[i]]);
+  for(let i=0;i<n;i++){
+    let p=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[p][i]))p=r;
+    [A[i],A[p]]=[A[p],A[i]];
+    const d=A[i][i]||1e-12;
+    for(let r=i+1;r<n;r++){const f=A[r][i]/d;for(let c=i;c<=n;c++)A[r][c]-=f*A[i][c];}
   }
-
-  function giunto(p) {
-    ctx.fillStyle = "#12303a";
-    ctx.beginPath(); ctx.arc(p.x, p.y, 9, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#f2b705";
-    ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill();
+  const x=new Array(n);
+  for(let i=n-1;i>=0;i--){let s=A[i][n];for(let c=i+1;c<n;c++)s-=A[i][c]*x[c];x[i]=s/(A[i][i]||1e-12);}
+  return x;
+}
+// Cinematica inversa numerica (Levenberg-Marquardt): posizione del TCP + utensile rivolto verso il basso
+function resid(q,pd){
+  const f=fk(q)[5].F,z=[f[2],f[6],f[10]];
+  const c=[z[1]*-1,-z[0]*-1,0]; // cross(z,[0,0,-1])
+  return [f[3]-pd[0],f[7]-pd[1],f[11]-pd[2],c[0]*.12,c[1]*.12,c[2]*.12];
+}
+function ikStep(q,pd){
+  const r=resid(q,pd),J=[],e=1e-5;
+  for(let j=0;j<6;j++){const q2=q.slice();q2[j]+=e;const r2=resid(q2,pd);J.push(r2.map((v,i)=>(v-r[i])/e));}
+  const A=[],g=[];
+  for(let a=0;a<6;a++){
+    A.push([]);let s=0;
+    for(let b=0;b<6;b++){let t=0;for(let i=0;i<6;i++)t+=J[a][i]*J[b][i];A[a].push(t+(a===b?1e-3:0));}
+    for(let i=0;i<6;i++)s+=J[a][i]*r[i];
+    g.push(-s);
   }
+  const dq=solve(A,g),m=Math.max(...dq.map(Math.abs)),k=m>.3?.3/m:1;
+  return q.map((v,i)=>Math.max(-Math.PI,Math.min(Math.PI,v+dq[i]*k)));
+}
+function ik(q,pd,n=8){for(let i=0;i<n;i++)q=ikStep(q,pd);return q;}
+function ikErr(q,pd){const r=resid(q,pd);return Math.hypot(r[0],r[1],r[2]);}
 
-  function disegna() {
-    var pt = punti();
-    var P0 = aPixel(pt.p0), P1 = aPixel(pt.p1), P2 = aPixel(pt.p2), P3 = aPixel(pt.p3);
 
-    ctx.clearRect(0, 0, tela.width, tela.height);
+// ================= Stato =================
+const HOME=[0,-90,-90,-90,90,0].map(v=>v*D2R);
+let q=HOME.slice(), qT=HOME.slice(), grip=1, gripT=1;
+let mode="joint", estop=false, speed=1;
+let tcpCur=tcp(q).p, tcpGoal=tcpCur.slice(), rollGoal=0;
+const PA=[.28,.12], PB=[-.2,.25];
+const cube={p:[PA[0],PA[1],.02],att:false};
+const demo={on:false,i:0,from:PA,to:PB,wait:0,done:false,cycles:0};
+const seq={playing:false,wp:[]};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const $=id=>document.getElementById(id);
 
-    // Piano di lavoro
-    ctx.fillStyle = "#c5d2da";
-    ctx.fillRect(0, BASE_Y + 22, tela.width, tela.height - BASE_Y - 22);
-    // Base
-    ctx.fillStyle = "#12303a";
-    ctx.fillRect(BASE_X - 40, BASE_Y, 80, 22);
+// ================= Interfaccia =================
+let slN=0;
+function mkSlider(host,label,min,max,step,val,unit,fn){
+  const d=document.createElement("div"); d.className="joint"; const id="sl"+(++slN);
+  d.innerHTML=`<label for="${id}">${label}</label><output>${Math.round(val)}${unit}</output><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${val}">`;
+  host.appendChild(d);
+  const inp=d.querySelector("input"), out=d.querySelector("output");
+  inp.addEventListener("input",()=>{out.textContent=Math.round(+inp.value)+unit;fn(+inp.value);});
+  return {set(v){inp.value=v;out.textContent=Math.round(v)+unit;}};
+}
+const JN=["J1 Base","J2 Spalla","J3 Gomito","J4 Polso 1","J5 Polso 2","J6 Polso 3"];
+const jSl=[], sSl=[];
+JN.forEach((n,i)=>{
+  jSl.push(mkSlider($("jointHost"),n,-180,180,1,Math.round(q[i]*R2D),"°",v=>{qT[i]=v*D2R;}));
+  sSl.push(mkSlider($("seqSliders"),n,-180,180,1,Math.round(q[i]*R2D),"°",v=>{qT[i]=v*D2R;}));
+});
+const gSl=mkSlider($("jointHost"),"Pinza",0,100,1,100,"%",v=>{gripT=v/100;});
+const gSl2=mkSlider($("seqSliders"),"Pinza",0,100,1,100,"%",v=>{gripT=v/100;});
+const cSl=[
+  mkSlider($("cartHost"),"X",-350,350,1,tcpCur[0]*1000,"mm",v=>{tcpGoal[0]=v/1000;}),
+  mkSlider($("cartHost"),"Y",-350,350,1,tcpCur[1]*1000,"mm",v=>{tcpGoal[1]=v/1000;}),
+  mkSlider($("cartHost"),"Z",30,450,1,tcpCur[2]*1000,"mm",v=>{tcpGoal[2]=v/1000;}),
+  mkSlider($("cartHost"),"Rotazione pinza",-180,180,1,0,"°",v=>{rollGoal=v*D2R;}),
+  mkSlider($("cartHost"),"Pinza",0,100,1,100,"%",v=>{gripT=v/100;})
+];
+mkSlider($("speedHost"),"Velocità",25,200,5,100,"%",v=>{speed=v/100;});
+function syncSliders(){
+  q.forEach((v,i)=>{jSl[i].set(v*R2D);sSl[i].set(v*R2D);});
+  gSl.set(gripT*100);gSl2.set(gripT*100);cSl[4].set(gripT*100);
+  cSl[0].set(tcpGoal[0]*1000);cSl[1].set(tcpGoal[1]*1000);cSl[2].set(tcpGoal[2]*1000);cSl[3].set(rollGoal*R2D);
+}
+const PRESETS={"Home":[0,-90,-90,-90,90,0],"Verticale":[0,-90,0,-90,0,0],"Punto A":[49,-107,-129,-34,90,0],"Punto B":[153,-110,-125,-35,90,0]};
+Object.keys(PRESETS).forEach(n=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>{qT=PRESETS[n].map(v=>v*D2R);syncTargets();};$("presets").appendChild(b);});
+function syncTargets(){qT.forEach((v,i)=>{jSl[i].set(v*R2D);sSl[i].set(v*R2D);});}
 
-    // Segmenti
-    segmento(P0, P1, 16, "#f2b705");
-    segmento(P1, P2, 14, "#f2b705");
-    segmento(P2, P3, 10, "#12303a");
+function setMode(m){
+  mode=m; demo.on=false; seq.playing=false; stopUi();
+  $("demoBtn").textContent="Avvia pick & place";
+  document.querySelectorAll("#tabs button").forEach(b=>{const on=b.dataset.m===m;b.classList.toggle("on",on);b.setAttribute("aria-selected",on);});
+  ["joint","cart","seq","demo"].forEach(k=>$("p-"+k).hidden=(k!==m));
+  if(m==="cart"||m==="demo"){tcpCur=tcp(q).p;tcpGoal=tcpCur.slice();rollGoal=q[5];}
+  else qT=q.slice();
+  syncSliders();
+}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 
-    // Pinza: due dita ai lati dell'asse del polso
-    var dx = Math.cos(rad(pt.a3)), dy = -Math.sin(rad(pt.a3));
-    var nx = -dy, ny = dx;
-    var apertura = 4 + giunti[3].valore * 0.16;
-    var lung = 26;
-    [-1, 1].forEach(function (lato) {
-      var ia = { x: P3.x + nx * apertura * lato, y: P3.y + ny * apertura * lato };
-      var fb = { x: ia.x + dx * lung, y: ia.y + dy * lung };
-      segmento(P3, ia, 4, "#12303a");
-      segmento(ia, fb, 5, "#12303a");
-    });
+$("estop").onclick=()=>{
+  estop=!estop; $("estop").textContent=estop?"Riprendi":"Arresto emergenza";
+  $("banner").style.display=estop?"block":"none";
+  log(estop?"! ARRESTO DI EMERGENZA":"Ripresa del movimento");
+};
 
-    giunto(P0); giunto(P1); giunto(P2);
-
-    // Testi
-    giunti.forEach(function (g) {
-      uscite[g.id].textContent = g.valore + g.unita;
-    });
-    document.getElementById("px").textContent = Math.round(pt.p3.x);
-    document.getElementById("py").textContent = Math.round(pt.p3.y);
-    document.getElementById("comando").textContent = giunti.map(function (g) {
-      return g.lettera + g.valore;
-    }).join(" ");
-  }
-
-  // Movimento dolce verso una posizione pronta
-  var animazione = null;
-  function vaiA(valori) {
-    if (animazione) cancelAnimationFrame(animazione);
-    var inizio = giunti.map(function (g) { return g.valore; });
-    var t0 = null, durata = 700;
-    var ridotto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    function passo(t) {
-      if (t0 === null) t0 = t;
-      var f = ridotto ? 1 : Math.min((t - t0) / durata, 1);
-      var e = f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
-      giunti.forEach(function (g, i) {
-        g.valore = Math.round(inizio[i] + (valori[i] - inizio[i]) * e);
-        cursori[g.id].value = g.valore;
-      });
-      disegna();
-      if (f < 1) animazione = requestAnimationFrame(passo);
+// Sequenza
+function showPoses(){$("poses").textContent=seq.wp.length?`${seq.wp.length} pose: `+seq.wp.map((_,i)=>i+1).join(" → "):'Nessuna posa salvata.';}
+function stopUi(){$("play").textContent="Riproduci";$("play").classList.add("primary");}
+$("savePose").onclick=()=>{seq.wp.push({q:qT.slice(),g:gripT});showPoses();};
+$("clearPoses").onclick=()=>{seq.playing=false;stopUi();seq.wp=[];showPoses();};
+const reached=()=>q.every((v,i)=>Math.abs(v-qT[i])<.012)&&Math.abs(grip-gripT)<.01;
+$("play").onclick=async()=>{
+  if(seq.playing){seq.playing=false;stopUi();return;}
+  if(seq.wp.length<2){$("poses").textContent="Salva almeno due pose.";return;}
+  seq.playing=true;$("play").textContent="Ferma";$("play").classList.remove("primary");
+  do{
+    for(const w of seq.wp){
+      if(!seq.playing)break;
+      qT=w.q.slice();gripT=w.g;syncTargets();gSl2.set(gripT*100);
+      await sleep(200);
+      while(seq.playing&&(estop||!reached()))await sleep(50);
+      await sleep(250);
     }
-    animazione = requestAnimationFrame(passo);
+  }while(seq.playing&&$("loop").checked);
+  seq.playing=false;stopUi();
+};
+showPoses();
+
+// Demo pick & place
+const dist2=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+function demoSteps(f,t){return [
+  {g:[f[0],f[1],.25],gr:1,txt:"Avvicinamento al pezzo"},
+  {g:[f[0],f[1],.115],gr:1,txt:"Discesa"},
+  {g:[f[0],f[1],.115],gr:.5,txt:"Chiusura pinza",act:"grab"},
+  {g:[f[0],f[1],.25],gr:.5,txt:"Sollevamento"},
+  {g:[t[0],t[1],.25],gr:.5,txt:"Trasporto"},
+  {g:[t[0],t[1],.115],gr:.5,txt:"Posizionamento"},
+  {g:[t[0],t[1],.115],gr:1,txt:"Apertura pinza",act:"release"},
+  {g:[t[0],t[1],.25],gr:1,txt:"Allontanamento"}];}
+$("demoBtn").onclick=()=>{
+  if(demo.on){demo.on=false;$("demoBtn").textContent="Avvia pick & place";return;}
+  tcpCur=tcp(q).p;tcpGoal=tcpCur.slice();
+  demo.from=[cube.p[0],cube.p[1]];demo.to=dist2(demo.from,PA)<.05?PB:PA;demo.i=0;demo.wait=0;demo.done=false;
+  demo.on=true;$("demoBtn").textContent="Ferma";
+};
+$("demoReset").onclick=()=>{cube.att=false;cube.p=[PA[0],PA[1],.02];demo.on=false;$("demoBtn").textContent="Avvia pick & place";};
+function demoUpdate(dt){
+  const S=demoSteps(demo.from,demo.to),s=S[demo.i];
+  tcpGoal=s.g;gripT=s.gr;
+  $("demoTxt").textContent=`Ciclo ${demo.cycles+1} · passo ${demo.i+1}/8: ${s.txt}`;
+  const at=Math.hypot(tcpCur[0]-s.g[0],tcpCur[1]-s.g[1],tcpCur[2]-s.g[2])<.0015&&Math.abs(grip-gripT)<.01;
+  if(at){
+    if(!demo.done){
+      demo.done=true;demo.wait=.2;
+      if(s.act==="grab")cube.att=true;
+      if(s.act==="release"){cube.att=false;const p=tcp(q).p;cube.p=[p[0],p[1],.02];}
+    }
+    demo.wait-=dt;
+    if(demo.wait<=0){
+      demo.i++;demo.done=false;
+      if(demo.i>=S.length){demo.i=0;demo.cycles++;demo.from=demo.to;demo.to=dist2(demo.from,PA)<.05?PB:PA;}
+    }
   }
+}
 
-  document.querySelectorAll("[data-pos]").forEach(function (b) {
-    b.addEventListener("click", function () { vaiA(posizioni[b.dataset.pos]); });
-  });
+// ================= Seriale e Web Serial =================
+const logEl=$("log");let writer=null,port=null;const enc=new TextEncoder();
+function log(t){
+  logEl.textContent+=t+"\n";
+  const l=logEl.textContent.split("\n");if(l.length>60)logEl.textContent=l.slice(-50).join("\n");
+  logEl.scrollTop=logEl.scrollHeight;
+}
+function setStatus(t,err){$("status").textContent=t;$("status").className="note"+(err?" err":"");}
+function send(cmd){log("→ "+cmd);if(writer)writer.write(enc.encode(cmd+"\n")).catch(e=>setStatus("Errore di scrittura: "+e.message,true));}
+$("clearLog").onclick=()=>logEl.textContent="";
+const servo=v=>Math.max(0,Math.min(180,Math.round((v*R2D+180)/2)));
+const lastSent=new Array(7).fill(-1);
+setInterval(()=>{
+  if(estop)return;
+  const now=[...q.map(servo),Math.round(grip*180)];
+  now.forEach((v,i)=>{if(v!==lastSent[i]){lastSent[i]=v;send(`S${i+1}:${v}`);}});
+},90);
+$("connect").onclick=async()=>{
+  const btn=$("connect");
+  if(writer){try{writer.releaseLock();await port.close();}catch(e){}writer=null;port=null;btn.textContent="Collega Arduino";btn.classList.remove("on");setStatus("Scollegato.");return;}
+  if(!("serial" in navigator)){setStatus("Il browser non supporta la porta seriale: usa Chrome o Edge su computer, da localhost o https.",true);return;}
+  try{
+    port=await navigator.serial.requestPort();await port.open({baudRate:9600});
+    writer=port.writable.getWriter();btn.textContent="Scollega";btn.classList.add("on");
+    setStatus("Collegato a 9600 baud: i movimenti vengono inviati al braccio.");lastSent.fill(-1);
+  }catch(e){setStatus("Collegamento non riuscito: "+e.message,true);}
+};
+$("sketch").textContent=
+`#include <Servo.h>
+Servo s[7];
+const int pin[7] = {3, 5, 6, 9, 10, 11, 12};   // 6 giunti + pinza
 
-  disegna();
-})();
+void setup() {
+  Serial.begin(9600);
+  for (int i = 0; i < 7; i++) { s[i].attach(pin[i]); s[i].write(90); }
+}
+
+void loop() {
+  if (Serial.available()) {
+    String c = Serial.readStringUntil('\\n');   // es. "S2:45"
+    int id = c.substring(1, c.indexOf(':')).toInt();
+    int a  = c.substring(c.indexOf(':') + 1).toInt();
+    if (id >= 1 && id <= 7) s[id - 1].write(constrain(a, 0, 180));
+  }
+}
+// angolo servo = (giunto in gradi + 180) / 2  ->  0..180
+// pinza: 0 = chiusa, 180 = aperta`;
+
+// ================= Movimento =================
+const trail=[];
+function update(dt){
+  if(estop)return;
+  if(mode==="cart"||mode==="demo"){
+    if(mode==="demo"&&demo.on)demoUpdate(dt);
+    const d=[tcpGoal[0]-tcpCur[0],tcpGoal[1]-tcpCur[1],tcpGoal[2]-tcpCur[2]],L=Math.hypot(...d);
+    if(L>1e-6){const k=Math.min(L,.3*speed*dt)/L;for(let i=0;i<3;i++)tcpCur[i]+=d[i]*k;}
+    q=ik(q,tcpCur,3);
+    if(mode==="demo"){const f=fk(q)[5].F;const psi=Math.atan2(f[4],f[0]);q[5]+=psi*Math.min(1,dt*6);}
+    else q[5]+=(rollGoal-q[5])*Math.min(1,dt*6);
+    qT=q.slice();
+    if(mode==="cart"){const e=ikErr(q,tcpCur);$("cartStatus").className="note"+(e>.004?" err":"");$("cartStatus").textContent=e>.004?"Fuori portata con la pinza verso il basso: scegli un punto più vicino alla base.":"Raggiungibile. La pinza resta rivolta verso il basso (MoveL).";}
+  }else{
+    for(let i=0;i<6;i++){
+      const d=qT[i]-q[i],v=Math.min(1.6*speed,3*Math.abs(d)+.06)*dt;
+      q[i]+=Math.sign(d)*Math.min(Math.abs(d),v);
+    }
+  }
+  const gd=gripT-grip;grip+=Math.sign(gd)*Math.min(Math.abs(gd),2.2*speed*dt);
+  if(cube.att){const p=tcp(q).p;cube.p=[p[0],p[1],p[2]-.095];}
+}
+
+// ================= Grafica WebGL (nessuna libreria) =================
+const stage=$("stage"),cv=document.createElement("canvas");
+Object.assign(cv.style,{position:"absolute",inset:"0",width:"100%",height:"100%"});
+stage.prepend(cv);
+const gl=cv.getContext("webgl",{antialias:true,stencil:true,alpha:true,premultipliedAlpha:true});
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const hex=h=>{h=h.replace("#","");if(h.length===3)h=h.split("").map(c=>c+c).join("");return [0,2,4].map(i=>parseInt(h.substr(i,2),16)/255);};
+let colFloor=[.87,.9,.93],colGrid=[.62,.69,.76];
+function buildGrid(){colFloor=hex(css("--floor"));colGrid=hex(css("--gridc"));}
+buildGrid();
+
+let U={},prog=null,floorM=null,trailBuf=null;
+const cache={};
+if(!gl){$("nogl").style.display="flex";}
+else{
+  const VS=`attribute vec3 aP;attribute vec3 aN;uniform mat4 uVP;uniform mat4 uM;varying vec3 vN;varying vec3 vW;
+  void main(){vec4 w=uM*vec4(aP,1.0);vW=w.xyz;vN=mat3(uM)*aN;gl_Position=uVP*w;}`;
+  const FS=`#ifdef GL_FRAGMENT_PRECISION_HIGH
+  precision highp float;
+  #else
+  precision mediump float;
+  #endif
+  varying vec3 vN;varying vec3 vW;uniform vec3 uCol;uniform vec3 uCam;uniform vec3 uL;uniform vec3 uGrid;uniform vec3 uFloor;uniform float uSpec;uniform int uMode;
+  void main(){
+    if(uMode==2){gl_FragColor=vec4(0.0,0.0,0.0,0.30);return;}
+    if(uMode==3){gl_FragColor=vec4(uCol,1.0);return;}
+    if(uMode==1){
+      vec2 p=vW.xz;float r=length(p);vec2 g=abs(fract(p*10.0)-0.5);
+      float l=max(smoothstep(0.455,0.5,g.x),smoothstep(0.455,0.5,g.y));
+      float a=1.0-smoothstep(0.9,1.7,r);
+      gl_FragColor=vec4(mix(uFloor,uGrid,l*0.7),a);return;}
+    vec3 N=normalize(vN);vec3 L=normalize(uL);vec3 V=normalize(uCam-vW);vec3 H=normalize(L+V);
+    float d=max(dot(N,L),0.0);float hemi=0.55+0.45*N.y;
+    vec3 c=uCol*(0.46*hemi+0.66*d)+vec3(1.0)*pow(max(dot(N,H),0.0),64.0)*uSpec+0.10*pow(1.0-max(dot(N,V),0.0),3.0);
+    gl_FragColor=vec4(c,1.0);}`;
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o;};
+  prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));
+  gl.bindAttribLocation(prog,0,"aP");gl.bindAttribLocation(prog,1,"aN");gl.linkProgram(prog);gl.useProgram(prog);
+  ["uVP","uM","uCol","uCam","uL","uGrid","uFloor","uSpec","uMode"].forEach(n=>U[n]=gl.getUniformLocation(prog,n));
+  trailBuf=gl.createBuffer();
+}
+function mk(v,idx){
+  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);
+  const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW);
+  return {b,ib,n:idx.length};
+}
+function cylMesh(r,z0,z1,n=64){
+  const v=[],ix=[];
+  for(let i=0;i<=n;i++){const a=i/n*2*Math.PI,c=Math.cos(a),s=Math.sin(a);v.push(r*c,r*s,z0,c,s,0,r*c,r*s,z1,c,s,0);}
+  for(let i=0;i<n;i++){const a=2*i;ix.push(a,a+2,a+1,a+1,a+2,a+3);}
+  for(const [z,nz] of [[z0,-1],[z1,1]]){
+    const base=v.length/6;v.push(0,0,z,0,0,nz);
+    for(let i=0;i<=n;i++){const a=i/n*2*Math.PI;v.push(r*Math.cos(a),r*Math.sin(a),z,0,0,nz);}
+    for(let i=0;i<n;i++)ix.push(base,base+1+i,base+2+i);
+  }
+  return mk(v,ix);
+}
+function boxMesh(w,h,d){
+  const x=w/2,y=h/2,z=d/2,v=[],ix=[];
+  const F=[[[1,0,0],[[x,-y,-z],[x,y,-z],[x,y,z],[x,-y,z]]],[[-1,0,0],[[-x,-y,z],[-x,y,z],[-x,y,-z],[-x,-y,-z]]],
+    [[0,1,0],[[-x,y,-z],[-x,y,z],[x,y,z],[x,y,-z]]],[[0,-1,0],[[-x,-y,z],[-x,-y,-z],[x,-y,-z],[x,-y,z]]],
+    [[0,0,1],[[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z]]],[[0,0,-1],[[x,-y,-z],[-x,-y,-z],[-x,y,-z],[x,y,-z]]]];
+  F.forEach(([n,p],k)=>{p.forEach(q=>v.push(...q,...n));const b=k*4;ix.push(b,b+1,b+2,b,b+2,b+3);});
+  return mk(v,ix);
+}
+const cy=(r,z0,z1)=>{const k=`c${r}|${z0}|${z1}`;return cache[k]||(cache[k]=cylMesh(r,z0,z1));};
+const bx=(w,h,d)=>{const k=`b${w}|${h}|${d}`;return cache[k]||(cache[k]=boxMesh(w,h,d));};
+
+const GREY=[.80,.82,.85],BLUE=[.10,.36,.72],DARK=[.11,.12,.14],SILVER=[.66,.69,.74],AMBER=[.96,.62,.12],TEAL=[.1,.7,.72],CORAL=[.95,.42,.36];
+const RY=M.rotY(Math.PI/2), W=M.rotX(-Math.PI/2);
+function robotParts(){
+  const f=fk(q),I=M.id(),P=[];
+  const add=(m,T,c,s=.4)=>P.push([m,T,c,s]);
+  const housing=(T,r,h)=>{add(cy(r,-h,h),T,GREY);add(cy(r+.0008,h,h+.012),T,BLUE,.6);add(cy(r+.0008,-h-.012,-h),T,BLUE,.6);};
+  add(cy(.1,0,.012),I,DARK);add(cy(.064,.012,.07),I,GREY);add(cy(.0645,.07,.082),I,BLUE,.6);
+  add(cy(.05,.082,UR.d1),f[0].A,GREY);
+  housing(f[0].F,.052,.05);
+  add(cy(.04,UR.a2,0),M.mul(f[1].A,RY),GREY);
+  housing(f[1].F,.045,.045);
+  add(cy(.034,UR.a3,0),M.mul(f[2].A,RY),GREY);
+  housing(f[2].F,.032,.04);
+  add(cy(.032,0,UR.d4),f[3].A,GREY);
+  housing(f[3].F,.032,.035);
+  add(cy(.03,0,UR.d5),f[4].A,GREY);
+  add(cy(.03,0,UR.d6-.012),f[5].A,GREY);add(cy(.037,UR.d6-.012,UR.d6),f[5].A,DARK);
+  const F6=f[5].F,off=.002+grip*.04;
+  add(cy(.034,0,.03),F6,DARK);
+  add(bx(.05,.12,.035),M.mul(F6,M.tr(0,0,.0475)),SILVER,.7);
+  add(bx(.018,.008,.05),M.mul(F6,M.tr(0,off+.004,.09)),DARK,.2);
+  add(bx(.018,.008,.05),M.mul(F6,M.tr(0,-off-.004,.09)),DARK,.2);
+  add(bx(.04,.04,.04),M.tr(cube.p[0],cube.p[1],cube.p[2]),AMBER,.5);
+  return P;
+}
+const LD=(()=>{const l=Math.hypot(.45,.85,.35);return [.45/l,.85/l,.35/l];})();
+const SP=(()=>{const h=.0008;return [1,-LD[0]/LD[1],0,h*LD[0]/LD[1],0,0,0,h,0,-LD[2]/LD[1],1,h*LD[2]/LD[1],0,0,0,1];})();
+function drawMesh(m,Mw,col,spec,md){
+  gl.uniformMatrix4fv(U.uM,false,M.T(Mw));gl.uniform3fv(U.uCol,col);gl.uniform1f(U.uSpec,spec);gl.uniform1i(U.uMode,md);
+  gl.bindBuffer(gl.ARRAY_BUFFER,m.b);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.ib);
+  gl.enableVertexAttribArray(0);gl.enableVertexAttribArray(1);
+  gl.vertexAttribPointer(0,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(1,3,gl.FLOAT,false,24,12);
+  gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0);
+}
+let yaw=.75,pitch=.4,dist=1.45;const focus=[.04,.2,0];
+let drag=null;
+stage.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY};stage.setPointerCapture(e.pointerId);$("hint").style.display="none";});
+stage.addEventListener("pointermove",e=>{if(!drag)return;yaw-=(e.clientX-drag.x)*.008;pitch=Math.max(.03,Math.min(1.5,pitch+(e.clientY-drag.y)*.008));drag={x:e.clientX,y:e.clientY};});
+stage.addEventListener("pointerup",()=>drag=null);
+stage.addEventListener("wheel",e=>{e.preventDefault();dist=Math.max(.7,Math.min(3.5,dist*(1+e.deltaY*.001)));},{passive:false});
+[["Isometrica",.75,.4],["Frontale",0,.12],["Lato",1.5708,.15],["Alto",0,1.5]].forEach(([n,y,p])=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>{yaw=y;pitch=p;};$("cams").appendChild(b);});
+
+let CW=0,CH=0;
+function resize(){
+  const r=stage.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,3);
+  CW=r.width;CH=r.height;cv.width=Math.max(1,Math.round(CW*d));cv.height=Math.max(1,Math.round(CH*d));
+}
+new ResizeObserver(resize).observe(stage);resize();
+
+function render(){
+  if(!gl)return;
+  gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);
+  const cp=[focus[0]+dist*Math.cos(pitch)*Math.sin(yaw),focus[1]+dist*Math.sin(pitch),focus[2]+dist*Math.cos(pitch)*Math.cos(yaw)];
+  const zz=(()=>{const v=[cp[0]-focus[0],cp[1]-focus[1],cp[2]-focus[2]],l=Math.hypot(...v);return v.map(x=>x/l);})();
+  let xx=[zz[2],0,-zz[0]];{const l=Math.hypot(...xx)||1;xx=xx.map(x=>x/l);}
+  const yy=[zz[1]*xx[2]-zz[2]*xx[1],zz[2]*xx[0]-zz[0]*xx[2],zz[0]*xx[1]-zz[1]*xx[0]];
+  const dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const V=[...xx,-dt(xx,cp),...yy,-dt(yy,cp),...zz,-dt(zz,cp),0,0,0,1];
+  const fv=1/Math.tan(.35),asp=CW/Math.max(CH,1),n=.05,fa=20;
+  const Pm=[fv/asp,0,0,0,0,fv,0,0,0,0,(fa+n)/(n-fa),2*fa*n/(n-fa),0,0,-1,0];
+  gl.uniformMatrix4fv(U.uVP,false,M.T(M.mul(Pm,V)));
+  gl.uniform3fv(U.uCam,cp);gl.uniform3fv(U.uL,LD);gl.uniform3fv(U.uGrid,colGrid);gl.uniform3fv(U.uFloor,colFloor);
+  // pavimento
+  if(!floorM){const s=2;floorM=mk([-s,0,-s,0,1,0,s,0,-s,0,1,0,s,0,s,0,1,0,-s,0,s,0,1,0],[0,2,1,0,3,2]);}
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  drawMesh(floorM,M.id(),[1,1,1],0,1);
+  const P=robotParts();
+  // ombre piatte (stencil per non scurire due volte)
+  gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.NOTEQUAL,1,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.REPLACE);gl.depthMask(false);
+  const SW=M.mul(SP,W);
+  for(const [m,T] of P)drawMesh(m,M.mul(SW,T),[0,0,0],0,2);
+  gl.disable(gl.STENCIL_TEST);gl.depthMask(true);gl.disable(gl.BLEND);
+  // marcatori A e B sul piano
+  drawMesh(cy(.03,0,.0016),M.mul(W,M.tr(PA[0],PA[1],0)),TEAL,.1,0);
+  drawMesh(cy(.03,0,.0016),M.mul(W,M.tr(PB[0],PB[1],0)),CORAL,.1,0);
+  // robot
+  for(const [m,T,c,s] of P)drawMesh(m,M.mul(W,T),c,s,0);
+  // traccia del TCP
+  if(trail.length>1&&$("trail").checked){
+    gl.bindBuffer(gl.ARRAY_BUFFER,trailBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(trail.flat()),gl.DYNAMIC_DRAW);
+    gl.disableVertexAttribArray(1);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,12,0);
+    gl.uniformMatrix4fv(U.uM,false,M.T(M.id()));gl.uniform3fv(U.uCol,[.1,.85,.85]);gl.uniform1i(U.uMode,3);
+    gl.drawArrays(gl.LINE_STRIP,0,trail.length);
+  }
+}
+
+// ================= Ciclo principale =================
+let lastT=performance.now(),lastP=null;
+function frame(now){
+  const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+  update(dt);
+  const t=tcp(q).p;
+  if($("trail").checked){
+    const w=M.pt(W,t);
+    if(!lastP||Math.hypot(w[0]-lastP[0],w[1]-lastP[1],w[2]-lastP[2])>.002){trail.push(w);lastP=w;if(trail.length>700)trail.shift();}
+  }
+  $("hud").innerHTML=`TCP  x ${(t[0]*1000).toFixed(0)}  y ${(t[1]*1000).toFixed(0)}  z ${(t[2]*1000).toFixed(0)} mm<br>`+q.map((v,i)=>`J${i+1} ${(v*R2D).toFixed(0)}°`).join("  ")+`<br>Modo: ${{joint:"Giunti",cart:"Cartesiano",seq:"Sequenza",demo:"Demo"}[mode]}${estop?" · FERMO":""}`;
+  render();
+  requestAnimationFrame(frame);
+}
+$("clrTrail").onclick=()=>{trail.length=0;lastP=null;};
+
+// ================= Tema =================
+const root=document.documentElement;
+$("theme").onclick=()=>{
+  const dark=(root.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"))==="dark";
+  root.dataset.theme=dark?"light":"dark";buildGrid();
+};
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>setTimeout(buildGrid,0));
+
+setMode("joint");
+log("Simulatore UR3e pronto. Gli angoli dei servo vengono inviati come S1..S6 (giunti) e S7 (pinza).");
+requestAnimationFrame(frame);
 </script>
 </body>
 </html>
