@@ -37,3 +37,8 @@ Undici "strati" (sezioni):
 - I font (Unbounded, Figtree, JetBrains Mono) arrivano da Google Fonts. Senza connessione la pagina usa i font di sistema e funziona lo stesso.
 - Funziona su computer e telefono, con tema chiaro e scuro.
 - I valori numerici dei simulatori sono semplificati a scopo didattico.
+
+
+Grazie per l'attenzione
+
+Franzzinho
