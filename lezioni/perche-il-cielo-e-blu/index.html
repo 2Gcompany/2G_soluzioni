@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perché il cielo è blu?</title>
+<meta name="description" content="La fisica della luce spiegata agli studenti di 5ª superiore: diffusione di Rayleigh, colore del cielo e tramonti rossi.">
+<style>
+:root {
+  --bg: #FAFAF7;
+  --surface: #FFFFFF;
+  --ink: #1F2933;
+  --muted: #5B6672;
+  --line: #E4E7EB;
+  --accent: #2F6FEB;
+  --accent-soft: #EAF1FE;
+  --note: #FFF7E0;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.65;
+}
+main { max-width: 760px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+header { margin-bottom: 2rem; }
+.tag {
+  display: inline-block;
+  padding: .15rem .7rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: .85rem;
+  font-weight: 600;
+}
+h1 { font-size: 2.1rem; line-height: 1.2; margin: .9rem 0 .5rem; }
+.intro { color: var(--muted); font-size: 1.1rem; margin: 0; }
+h2 { font-size: 1.4rem; line-height: 1.3; margin: 2.6rem 0 .8rem; scroll-margin-top: 1rem; }
+p { margin: 0 0 1rem; }
+a { color: var(--accent); }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  margin: 1.25rem 0;
+}
+.card h2 { margin-top: 0; }
+.toc ol { margin: .4rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: .15rem 0; }
+.toc-title { font-weight: 600; margin: 0; }
+.box {
+  background: var(--accent-soft);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  margin: 1.25rem 0;
+}
+.box p:last-child { margin-bottom: 0; }
+.box-label {
+  display: block;
+  margin-bottom: .3rem;
+  color: var(--accent);
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.formula { text-align: center; font-size: 1.3rem; margin: .4rem 0; }
+.note {
+  background: var(--note);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: .8rem 1.25rem;
+  margin: 1.25rem 0;
+}
+.table-wrap { overflow-x: auto; margin: 1.25rem 0 .5rem; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+th, td { padding: .55rem .9rem; text-align: left; border-bottom: 1px solid var(--line); }
+th { background: var(--accent-soft); font-size: .9rem; }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.swatch {
+  display: inline-block;
+  width: .8em;
+  height: .8em;
+  margin-right: .5em;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  vertical-align: baseline;
+}
+.caption { color: var(--muted); font-size: .9rem; margin: 0 0 1rem; }
+ul { padding-left: 1.3rem; margin: 0 0 1rem; }
+li { margin: .4rem 0; }
+.download { display: inline-block; font-weight: 600; }
+footer { margin-top: 3rem; color: var(--muted); font-size: .9rem; }
+@media (max-width: 480px) {
+  body { font-size: 16.5px; }
+  h1 { font-size: 1.7rem; }
+  main { padding-top: 1.5rem; }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <span class="tag">Fisica · 5ª superiore</span>
+  <h1>Perché il cielo è blu?</h1>
+  <p class="intro">E perché i tramonti sono rossi: la fisica della luce in pochi minuti.</p>
+</header>
+
+<nav class="card toc" aria-label="Indice">
+  <p class="toc-title">In questa pagina</p>
+  <ol>
+    <li><a href="#luce-sole">La luce del Sole non è bianca per caso</a></li>
+    <li><a href="#rayleigh">Lo scattering di Rayleigh</a></li>
+    <li><a href="#viola">Ma allora perché non è viola?</a></li>
+    <li><a href="#tramonti">I tramonti rossi</a></li>
+    <li><a href="#curiosita">Curiosità</a></li>
+    <li><a href="#riepilogo">Riepilogo</a></li>
+    <li><a href="#materiale">Materiale originale</a></li>
+  </ol>
+</nav>
+
+<section>
+  <h2 id="luce-sole">1. La luce del Sole non è bianca per caso</h2>
+  <p>La luce solare sembra bianca, ma è la somma di tutti i colori dell'arcobaleno. Ogni colore corrisponde a una diversa lunghezza d'onda: il rosso ha onde lunghe (circa 700&nbsp;nm), il blu e il violetto onde corte (circa 400-450&nbsp;nm).</p>
+  <p>Quando la luce attraversa l'atmosfera, incontra miliardi di molecole di azoto e ossigeno che la deviano in tutte le direzioni.</p>
+</section>
+
+<section>
+  <h2 id="rayleigh">2. Lo scattering di Rayleigh</h2>
+  <p>Le molecole dell'aria sono molto più piccole della lunghezza d'onda della luce visibile. In questo caso la fisica prevede un fenomeno chiamato <strong>diffusione di Rayleigh</strong>: la quantità di luce diffusa è proporzionale a 1/&lambda;<sup>4</sup>, dove &lambda; è la lunghezza d'onda.</p>
+  <div class="box">
+    <span class="box-label">Legge di Rayleigh</span>
+    <p class="formula">luce diffusa &prop; 1 / &lambda;<sup>4</sup></p>
+    <p>&lambda; = lunghezza d'onda della luce. Più l'onda è corta, più la luce viene diffusa.</p>
+  </div>
+  <p>Il risultato: la luce blu (circa 450&nbsp;nm) viene diffusa circa 5-6 volte più della luce rossa (circa 700&nbsp;nm). Guardando una zona di cielo lontana dal Sole, vediamo la luce blu che è stata deviata verso i nostri occhi da tutte le direzioni.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Colore</th><th class="num">Lunghezza d'onda</th><th class="num">Diffusione relativa</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="swatch" style="background:#E5322D"></span>Rosso</td><td class="num">~700&nbsp;nm</td><td class="num">1,0</td></tr>
+        <tr><td><span class="swatch" style="background:#3DAA4A"></span>Verde</td><td class="num">~550&nbsp;nm</td><td class="num">~2,6</td></tr>
+        <tr><td><span class="swatch" style="background:#2F6FEB"></span>Blu</td><td class="num">~450&nbsp;nm</td><td class="num">~5,9</td></tr>
+        <tr><td><span class="swatch" style="background:#7B3FC4"></span>Violetto</td><td class="num">~400&nbsp;nm</td><td class="num">~9,4</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption">Valori approssimativi, calcolati rispetto al rosso con la legge 1/&lambda;<sup>4</sup>.</p>
+</section>
+
+<section>
+  <h2 id="viola">3. Ma allora perché non è viola?</h2>
+  <p>Il violetto viene diffuso ancora di più del blu, eppure il cielo non appare viola. Le ragioni sono tre:</p>
+  <ul>
+    <li>il Sole emette meno luce violetta che blu;</li>
+    <li>parte del violetto è assorbita dagli strati alti dell'atmosfera;</li>
+    <li>soprattutto, i nostri occhi sono molto meno sensibili al violetto.</li>
+  </ul>
+  <p>Il cervello mescola i segnali dei coni e interpreta il risultato come un azzurro.</p>
+</section>
+
+<section>
+  <h2 id="tramonti">4. I tramonti rossi</h2>
+  <p>Al tramonto la luce solare attraversa uno spessore di atmosfera molto maggiore, perché arriva radente. Lungo questo percorso il blu viene quasi tutto diffuso lateralmente e sparisce dal fascio diretto. Restano arancio e rosso, che arrivano ai nostri occhi.</p>
+  <p>Polvere, fumo e aerosol possono intensificare ancora di più questi colori.</p>
+</section>
+
+<section>
+  <h2 id="curiosita">5. Curiosità</h2>
+  <div class="note">
+    <ul>
+      <li>Su Marte il cielo diurno è color ocra-rosato, per la polvere in sospensione, mentre il tramonto tende al blu.</li>
+      <li>Le nuvole sono bianche perché le gocce sono molto più grandi della luce: diffondono tutti i colori allo stesso modo (<strong>diffusione di Mie</strong>).</li>
+      <li>Nello spazio, senza atmosfera, il cielo è nero anche di giorno: niente molecole, niente diffusione.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2 id="riepilogo">Riepilogo</h2>
+  <div class="box">
+    <span class="box-label">Il riassunto in una riga</span>
+    <p>Il cielo è blu perché l'aria diffonde la luce corta molto più di quella lunga; il tramonto è rosso perché la luce diretta ha perso il suo blu strada facendo.</p>
+  </div>
+</section>
+
+<section id="materiale" class="card">
+  <h2>Materiale originale</h2>
+  <p>Il documento da cui è tratta questa pagina:</p>
+  <p><a class="download" href="perche_il_cielo_e_blu.pdf" download>Scarica perche_il_cielo_e_blu.pdf</a></p>
+</section>
+</main>
+</body>
+</html>
